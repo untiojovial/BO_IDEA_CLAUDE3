@@ -1,0 +1,75 @@
+{
+ "preregistered": false,
+ "rows": [
+  {
+   "testbed": "nf",
+   "policy": "safe",
+   "n": 1000,
+   "escaped": 23,
+   "earlier_than_passive": 0
+  },
+  {
+   "testbed": "wc",
+   "policy": "safe",
+   "n": 1000,
+   "escaped": 2,
+   "earlier_than_passive": 0
+  },
+  {
+   "testbed": "nf",
+   "policy": "passive",
+   "n": 1000,
+   "escaped": 32,
+   "earlier_than_passive": 0
+  },
+  {
+   "testbed": "wc",
+   "policy": "passive",
+   "n": 1000,
+   "escaped": 2,
+   "earlier_than_passive": 0
+  },
+  {
+   "testbed": "nf",
+   "policy": "periodic",
+   "n": 1000,
+   "escaped": 1,
+   "earlier_than_passive": 0
+  },
+  {
+   "testbed": "wc",
+   "policy": "periodic",
+   "n": 1000,
+   "escaped": 0,
+   "earlier_than_passive": 0
+  },
+  {
+   "testbed": "nf",
+   "policy": "symmetric",
+   "n": 1000,
+   "escaped": 121,
+   "earlier_than_passive": 120
+  },
+  {
+   "testbed": "wc",
+   "policy": "symmetric",
+   "n": 1000,
+   "escaped": 4,
+   "earlier_than_passive": 3
+  },
+  {
+   "testbed": "nf",
+   "policy": "adhoc",
+   "n": 1000,
+   "escaped": 532,
+   "earlier_than_passive": 532
+  },
+  {
+   "testbed": "wc",
+   "policy": "adhoc",
+   "n": 1000,
+   "escaped": 24,
+   "earlier_than_passive": 24
+  }
+ ]
+}

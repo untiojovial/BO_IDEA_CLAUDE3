@@ -1,0 +1,140 @@
+[
+ {
+  "hypothesis": "C1",
+  "holds": true,
+  "detail": {
+   "max_dev_airy": 0.040660734337550686,
+   "min_dev_surrogate": 0.35284864582673603
+  }
+ },
+ {
+  "hypothesis": "C2",
+  "holds": true,
+  "detail": [
+   [
+    0.1,
+    0.62525,
+    0.5075911570263303,
+    0.007905694150420948
+   ],
+   [
+    0.2,
+    0.9185000000000001,
+    0.8944436842085228,
+    0.007905694150420948
+   ],
+   [
+    0.3,
+    0.9833750000000001,
+    0.9770599780645058,
+    0.007905694150420948
+   ]
+  ]
+ },
+ {
+  "hypothesis": "C3",
+  "holds": true,
+  "detail": {
+   "cover": 0.974974974974975,
+   "bounded": 0.6781781781781782
+  }
+ },
+ {
+  "hypothesis": "N1",
+  "holds": true,
+  "detail": {
+   "wins": 13,
+   "cells": 13
+  }
+ },
+ {
+  "hypothesis": "N2",
+  "holds": true,
+  "detail": {
+   "cells_ok": 13,
+   "cells": 13
+  }
+ },
+ {
+  "hypothesis": "N3",
+  "holds": true,
+  "detail": {
+   "passive": 0.0,
+   "periodic": 0.0,
+   "symmetric": 0.041666666666666664,
+   "adhoc": 1.0,
+   "safe": 0.0
+  }
+ },
+ {
+  "hypothesis": "N4",
+  "holds": true,
+  "detail": {
+   "nf": [
+    0.19926733354769188,
+    0.06834288606382943
+   ],
+   "volt": [
+    0.14669957508244086,
+    0.06186035706237197
+   ]
+  }
+ },
+ {
+  "hypothesis": "N5",
+  "holds": true,
+  "detail": {
+   "wins": 13,
+   "cells": 13
+  }
+ },
+ {
+  "hypothesis": "N6",
+  "holds": true,
+  "detail": {
+   "nf": 0.0,
+   "wc": 0.0,
+   "volt": 0.0
+  }
+ },
+ {
+  "hypothesis": "M1",
+  "holds": true,
+  "detail": {
+   "alarm_may": 0.4255,
+   "alarm_twin": 0.462,
+   "auc_may_vs_twin": 0.470011625
+  }
+ },
+ {
+  "hypothesis": "M2",
+  "holds": true,
+  "detail": {
+   "auc": 0.83591775,
+   "KL_may": 1.0220884260066103,
+   "errors": 0.487
+  }
+ },
+ {
+  "hypothesis": "M3",
+  "holds": true,
+  "detail": {
+   "auc": 0.99960675,
+   "KL_may": 10.355854376931639,
+   "errors": 0.021500000000000002,
+   "u0_over_sigma": 1.0
+  }
+ },
+ {
+  "hypothesis": "B1",
+  "holds": true,
+  "detail": {
+   "deterministic_0": 0.63625,
+   "deterministic_3": 0.63625,
+   "deterministic_6": 0.63625,
+   "randomised_0": 0.63625,
+   "randomised_3": 0.4412,
+   "randomised_6": 0.19774999999999998
+  }
+ }
+]

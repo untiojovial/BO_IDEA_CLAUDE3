@@ -304,6 +304,9 @@ Si h ∈ 𝓗, dim 𝓗 < ∞, y u es determinista, la ganancia es σ^{−2}⟨u
 *Demostración.* (i) φ = φ₊−φ₋ autofunción principal: λ₁ = ‖G^{½}φ₊−G^{½}φ₋‖² ≤ 2(‖G^{½}φ₊‖²+‖G^{½}φ₋‖²) ≤ 2max(R₊,R₋)(‖φ₊‖²+‖φ₋‖²). Óptima: G = ψ⊗ψ, ψ = (φ₁−φ₂)/√2 con φ₁,φ₂ ≥ 0
 ortonormales de soporte disjunto. (ii) u = u₁−u₂, u₁ = (U+u)/2, u₂ = (U−u)/2 ∈ [0,U]: ⟨u,Gu⟩ ≤ (‖G^{½}u₁‖+‖G^{½}u₂‖)² ≤ 4max. Si G1 = 0, G^{½}u = G^{½}(u−U/2) y |u−U/2| ≤ U/2. ∎
 
+*Alcance.* ½ y ¼ son resultados de **respuesta lineal**. En el pliegue no lineal, con sondeos grandes, el lado seguro es más rígido y satura; el
+cociente de errores observado llega a 2.9 (K17, hipótesis N4 de `PHASE4_RESULTS.md`). `[NUM]`
+
 ---
 
 ## 5. Teorema 5 — Certificado secuencial

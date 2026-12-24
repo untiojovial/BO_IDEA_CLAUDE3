@@ -1,0 +1,564 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,enumitem,array,tabularx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\input{generated/macros.tex}
+\makeatletter\newcommand{\tabinput}[1]{\@@input generated/#1 }\makeatother
+\graphicspath{{figures/}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\KL}{KL}\DeclareMathOperator{\Var}{Var}\DeclareMathOperator{\Ai}{Ai}\DeclareMathOperator{\sd}{sd}
+\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}\newcommand{\R}{\mathbb R}\newcommand{\cF}{\mathcal F}\newcommand{\cG}{\mathcal G}\newcommand{\cH}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}\newcommand{\xib}{\bar\xi}\newcommand{\vt}{\tilde v}
+\newcommand{\Lean}{\textsuperscript{\textsf{L}}}
+\newcommand{\alg}{\textsc{Safe-Probe-OED}}
+\setlist{itemsep=2pt,topsep=3pt}
+\title{\bfseries Can a Noisy Trajectory Predict a Tipping Point?\\[2pt]\large Exact Girsanov Information Limits, Kibble--Zurek Freeze-Out, Non-Normal Masquerades, and Optimal Safe Active Probing}
+\author{[Author names, affiliations and ORCID to be completed by the authors]}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A noisy system drifts towards a fold. What can one trajectory reveal about the tipping time, and what can a perturbation add? We work with path laws, so the limits bind every estimator. (i) If the ramp rate may change by half before the extrapolated tipping date, a collapsing future and one that never tips share the same past: no data, noise level or past probe separates them. Below that threshold we bound from below the memory times needed to exclude a plateau, with an optimal exponent. (ii) At a true fold, the Fisher information that fluctuations carry about the tipping time is finite. The logarithmic divergence and the variance ceiling suggested by the usual square-root law are artefacts of that surrogate; its ceiling is \SurPct\% too high. (iii) A resilient non-normal system can reproduce the variance of a dying one at all times. With equal noise it cannot also match the autocorrelation, but the evidence against the best mask is only quartic in the resilience gap. (iv) A probe directed away from the fold never hastens tipping. If the baseline forcing is unknown, a deterministic probe adds nothing in linear response, whereas a randomised safe one does; safety has a sharp price. (v) An anytime-valid certificate and a receding-horizon design improve on safe periodic pulses in all \Cells\ cells of a frozen simulation study, but are less informative than unsafe probing. Core statements are checked in Lean~4; constants are certified in ball arithmetic. All data are synthetic.
+\end{abstract}
+\noindent\textbf{Keywords:} tipping points; saddle-node bifurcation; early-warning signals; Girsanov theorem; Fisher information; non-normality; optimal experimental design; anytime-valid inference.\\
+\textbf{MSC 2020:} 60H10, 62M05, 62K05, 37H20, 93E12.
+
+\section{Introduction}\label{sec:intro}
+
+Many systems are suspected of approaching a fold (saddle-node) bifurcation: ocean circulation \cite{stommel1961,cessi1994,boers2021}, grazed ecosystems \cite{may1977}, neural tissue before a seizure \cite{maturana2020}, or a power grid before voltage collapse \cite{dobson1992}. As the fold is approached the restoring rate $\kappa$ decreases, and with it come the classical early-warning signals, a rise of variance and of autocorrelation \cite{scheffer2009,lenton2011,kuehn2011}. A more ambitious programme extrapolates the decay of $\kappa$ to its zero and reports a \emph{date} \cite{ditlevsen2023,papapicco2026}. Whether such dates deserve belief is disputed \cite{benyami2024,boettiger2012b,hastings2010}.
+
+This paper asks what can be known, by any method, from one noisy trajectory; and what changes if one may perturb the system, provided that the perturbation never makes tipping more likely. The object of study is the law of the whole path, so the answers bind statistics, machine learning and expert judgement alike.
+
+\subsection{Results}
+Write the squared restoring rate as $q=\kappa^2$. For a quasi-static fold under a linear ramp, $q$ is a linear function of time that hits zero at the tipping time $t_c$. At the present time $T$ put $q_T=q(T)$, $r=-q'(T)$, and let $H=q_T/r$ be the linearly extrapolated horizon. If all that is granted about the forcing is $|q''|\le M$, the number
+\begin{equation}\label{eq:m}
+ m=\frac{MH}{r}=\frac{Mq_T}{r^2}
+\end{equation}
+is the relative change that the ramp rate may undergo before the extrapolated date. Table~\ref{tab:thms} lists the results; those marked \Lean\ have a machine-checked core whose exact scope is given in Appendix~\ref{app:lean}.
+
+\begin{table}[t]\centering\small
+\caption{Main results. ``Known'' records what we attribute to earlier work.}\label{tab:thms}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{46mm}@{}}
+\toprule Result & Statement & Known\\ \midrule
+Thm.~\ref{thm:fifty}\Lean & Fold and plateau have the \emph{same} past law iff $m\ge\frac12$; honest intervals for $t_c$ have an explicit minimal length for every $m>0$ & --\\
+Thm.~\ref{thm:plateau} & For $m<\frac12$ the evidence against a plateau is at most of order $\kappa_TH\,m^{-3/2}$, vanishing at $m=\frac12$; the exponent is optimal & Bretagnolle--Huber inequality\\
+Thm.~\ref{thm:ceiling} & Fluctuation information about $t_c$ at a true fold is finite, $k^2J(z)$ with $J(0)\approx\JA$ & Slow solution and variance integral \cite{peters2012}; scaling \cite{berglund2002,berglund2006,kuehn2013}\\
+Prop.~\ref{prop:sur}\Lean & The surrogate $\kappa\propto\sqrt{t_c-t}$ overstates the variance by the factor \SurRatio\ldots\ and diverges logarithmically in information & --\\
+Thm.~\ref{thm:mask}\Lean & Exact variance mask; impossibility of matching the autocorrelation too; quartic evidence law & Pseudo-bifurcations \cite{troude2026}\\
+Thm.~\ref{thm:safe}\Lean & One-sided probes never hasten tipping & Comparison theorems \cite{ikeda1977}\\
+Thm.~\ref{thm:free}\Lean & With known baseline, safety costs nothing & Optimal input is an eigenfunction \cite{mehra1974a,goodwin1977}\\
+Thm.~\ref{thm:tv}\Lean & Total-variance law: with free baseline only the \emph{unpredictable} part of the response informs & Randomisation \cite{fisher1935}\\
+Thm.~\ref{thm:price}\Lean & Price of safety $\le2$ (energy), $\le4$ (amplitude), sharp & --\\
+Thm.~\ref{thm:cert}\Lean & Anytime-valid certificate for the nonlinear fold with sensor bias & Mixture martingales \cite{delapena2004,abbasi2011}\\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Fold or plateau} (Section~\ref{sec:plateau}). When $m\ge\frac12$ a trajectory that collapses and one that levels off forever have identical laws up to the present: every test has total error one. When $m<\frac12$ the two must differ in the past, but little. To reach total error $10\%$ one needs at least $\kappa_TH\ge\NreqTen$ remaining memory times when $m=\frac1{10}$, and more than $\NreqForty$ when $m=\frac25$.
+\item \emph{The fold itself} (Section~\ref{sec:ceiling}). We evaluate the exact linear-noise information about $t_c$. It converges at the fold. The surrogate $\kappa=c\sqrt{t_c-t}$, on which much statistical practice rests, predicts a divergence that does not exist.
+\item \emph{Masquerades} (Section~\ref{sec:mask}). A two-dimensional system with constant eigenvalues $-\lambda$ can have, at all times, exactly the variance of a system whose resilience decays. We compute what still gives it away and at what rate.
+\item \emph{Safe probing} (Section~\ref{sec:probe}). For a fold of known orientation, any nonnegative probe is safe path by path. What it can teach depends on what is known about the background forcing. We obtain a complete answer in the linear response regime, including the need for randomisation.
+\item \emph{Certificate, algorithm, experiments} (Sections~\ref{sec:cert}--\ref{sec:exp}).
+\end{enumerate}
+
+\subsection{Relation to earlier work}\label{sec:prior}
+We searched the literature up to December 2026; ``new'' below means not found in that search.
+
+\emph{Berglund and Gentz} \cite{berglund2002,berglund2006} control sample paths near dynamic bifurcations: fluctuations grow as the restoring rate falls, saturate in an inner region, and noise above a critical intensity causes early escape. \citet{peters2012} solved the slow equation by Airy functions and wrote the variance as an integral of $\Ai^4$; Kuehn \cite{kuehn2011,kuehn2013} gives the scaling laws in the normally hyperbolic region, and \citet{herbert2017} describe when escape becomes predictable. We use these facts. What we add is the \emph{information} about $t_c$ in that picture, its finiteness at the fold, its constants, and the comparison with the surrogate.
+
+\emph{Boettiger and Hastings} \cite{boettiger2012a} proposed the likelihood ratio between a constant-rate and a decreasing-rate Ornstein--Uhlenbeck model as an early-warning statistic and measured its performance by simulated ROC curves; they also warned against conditioning on collapse \cite{boettiger2012b}. We compute the exact divergence between such laws and show that the nonparametric version of the question has a hard threshold.
+
+\emph{Ditlevsen and Ditlevsen} \cite{ditlevsen2023} fitted a fold with linear ramp to a sea-surface temperature index and reported a tipping date; an Author Correction \cite{ditlevsen2025} states that the estimate changes by eight years. Our results do not dispute the arithmetic of such a fit. They quantify how the conclusion depends on the \emph{linearity of the ramp}, an assumption that the data cannot check once $m\ge\frac12$. \citet{benyami2024} reach a compatible conclusion empirically, and \citet{papapicco2026} study extrapolation windows and quote the stationary Cram\'er--Rao bound for the rate. \citet{chang2026} study the Fisher--Rao speed of \emph{marginal} covariances near bifurcations; our quantities refer to path laws, which carry different information.
+
+\emph{Mehra, Goodwin and Payne} \cite{mehra1974a,mehra1974b,goodwin1977} founded optimal input design: under an energy constraint the optimal input is the leading eigenfunction of a positive operator. \citet{hooker2015} designed information-maximising controls for nonlinear diffusions and \citet{iolov2017} for hitting-time data. In epilepsy \cite{kalitzin2010,freestone2011,carvalho2021} and ecology \cite{vannes2007,veraart2012}, probing is an established empirical idea. We do not claim the eigenfunction principle. Our contributions are its compatibility with one-sided safety, the exact cost of safety and of an unknown baseline, and the role of randomisation. \citet{gradina2026} has a related accounting for bandits, where only the variance that survives adjustment for confounding informs.
+
+\emph{Non-normality.} That non-normal amplification can imitate a bifurcation is due to \citet{troude2026}; see also \cite{looker2026}. Coloured noise is a further confounder \cite{morr2024}. We prove an exact equality of variances, an obstruction for the second-order structure, and the rate at which the truth leaks out.
+
+Our restriction to folds also matters: noise-induced and rate-induced tipping \cite{ashwin2012} are outside the scope.
+
+\section{Setting and the information identity}\label{sec:setting}
+
+\subsection{Models}
+The \emph{fold} is
+\begin{equation}\label{eq:fold}
+ \dd X=\bigl(\mu(t)-aX^2+u\bigr)\dd t+\sigma\dd W,\qquad a,\sigma>0,\qquad \mu(t)=\nu(t_c-t),\ \nu>0,
+\end{equation}
+where $u$ is a probe: a non-anticipating process that may depend on the observed past and on an independent randomisation known to the observer. Solutions may explode to $-\infty$ at a finite time $\zeta$, which models tipping, and never to $+\infty$. With
+\begin{equation}\label{eq:units}
+ k=(a\nu)^{1/3},\qquad z=k(t_c-t),\qquad \varepsilon=\sigma\sqrt{a/\nu},
+\end{equation}
+equation \eqref{eq:fold} without probe depends on $\varepsilon$ only. The \emph{linear model} is $\dd Y=-\kappa(t)Y\dd t+\sigma\dd W$, with $q=\kappa^2$. In the quasi-static approximation of \eqref{eq:fold}, $q=4a\mu$ is linear in time.
+
+We observe the path. This is the most favourable situation: discrete sampling or measurement noise can only reduce the divergences below, by the data-processing inequality.
+
+\subsection{Girsanov with explosion}
+The drift difference in \eqref{eq:fold} is quadratic in $X$ and $X$ may explode, so Novikov's condition cannot be used globally. Localisation suffices.
+
+\begin{proposition}\label{prop:gir}
+Let $P_1,P_2$ be the laws of $\dd X=(b_i(t,X)+u)\dd t+\sigma\dd W$, $i=1,2$, with $b_i$ locally bounded and locally Lipschitz in $x$, the same $\sigma$, the same probe policy and the same initial law. Let $\tau_R=\inf\{t:|X_t|\ge R\}$, $\zeta=\lim_R\tau_R$ and $\cG=\sigma(\bigcup_R\cF_{T\wedge\tau_R})$. Then
+\begin{equation}\label{eq:gir}
+ \KL(P_1\|P_2;\cG)=\frac1{2\sigma^2}\,\E_1\int_0^{T\wedge\zeta}(b_1-b_2)^2(t,X_t)\dd t\ \in[0,\infty].
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $b_i^R(t,x)=b_i(t,(x\wedge R)\vee(-R))$, which is bounded on $[0,T]$. For these drifts the difference is bounded, Novikov's condition holds, and with $W^1$ the Brownian motion under $P_1^R$,
+\[\log\frac{\dd P_1^R}{\dd P_2^R}=\frac1\sigma\int(b_1^R-b_2^R)\dd W^1+\frac1{2\sigma^2}\int(b_1^R-b_2^R)^2\dd t;\]
+the term $u$ cancels. By uniqueness up to $\tau_R$, $P_i=P_i^R$ on $\cF_{T\wedge\tau_R}$. The stochastic integral stopped at $T\wedge\tau_R$ has a bounded integrand, hence mean zero, so $\KL(P_1\|P_2;\cF_{T\wedge\tau_R})=(2\sigma^2)^{-1}\E_1\int_0^{T\wedge\tau_R}(b_1-b_2)^2\dd t$. Let $R\to\infty$: the right side converges monotonically, and the left side converges to the divergence on $\cG$ because relative entropy is continuous along increasing $\sigma$-fields.
+\end{proof}
+
+If the initial laws differ, $\KL(\pi_1\|\pi_2)$ is added. The identity extends to drifts $h(t)+f(t,x)$ with $h\in L^2[0,T]$ by localising also in $\int_0^th^2$. The estimation theory behind these formulas is classical \cite{liptser2001,kutoyants2004}. Two consequences are used throughout.
+
+\begin{corollary}\label{cor:lin}
+In the linear model with a common initial law, $\KL(P_1\|P_2)=\frac12\int_0^T(\kappa_1-\kappa_2)^2\vt_1\dd t$, where $\vt_1=\E_1Y^2/\sigma^2$ solves $\vt_1'=1-2\kappa_1\vt_1$. The noise level cancels if the initial variance scales with $\sigma^2$. For a smooth family $\kappa_\theta$ the Fisher information is $\int_0^T(\partial_\theta\kappa)^2\vt\dd t$.
+\end{corollary}
+
+\begin{lemma}\label{lem:var}
+If $\kappa>0$ is absolutely continuous and nonincreasing and $\vt(0)\le1/(2\kappa(0))$, then $\vt\le1/(2\kappa)$.
+\end{lemma}
+\begin{proof}
+$w=1/(2\kappa)$ satisfies $w'\ge0=1-2\kappa w$, so $(w-\vt)'\ge-2\kappa(w-\vt)$ and $(w-\vt)(0)\ge0$.
+\end{proof}
+
+\section{Fold or plateau?}\label{sec:plateau}
+
+Let $\mathcal Q(M)$ be the set of $q\in W^{2,\infty}_{\mathrm{loc}}[0,\infty)$ with $|q''|\le M$ almost everywhere. Recall $q_T=q(T)>0$, $r=-q'(T)>0$, $H=q_T/r$ and $m$ from \eqref{eq:m}. A \emph{collapse} is a first zero of $q$ after $T$; a \emph{plateau} is a continuation that never crosses zero.
+
+\begin{theorem}[Fifty-percent rule]\label{thm:fifty}\Lean\
+\begin{enumerate}[label=(\alph*)]
+\item A continuation of $q$ in $\mathcal Q(M)$ that stays $\ge0$ on $[T,\infty)$ exists if and only if $m\ge\frac12$. One that stays above $q_{\min}\in[0,q_T]$ exists if and only if $r^2\le2M(q_T-q_{\min})$.
+\item The possible collapse times are $T+h$ with $h\in[H_-,H_+]$, where
+\begin{equation}\label{eq:Hpm}
+ H_-=H\,\frac{\sqrt{1+2m}-1}{m},\qquad H_+=H\,\frac{1-\sqrt{1-2m}}{m}\quad(m\le\tfrac12),
+\end{equation}
+and $h\in[H_-,\infty)$ if $m>\frac12$.
+\item Let $q(\cdot)$ enter the dynamics in any non-anticipating way (linear model or nonlinear fold), with any noise level, any record length and any probe on $[0,T]$. If $m\ge\frac12$, there are two members of $\mathcal Q(M)$, one collapsing and one not, whose path laws on $\cF_T$ coincide. Hence every $\cF_T$-measurable test has error probabilities summing to at least one.
+\item Let $\widehat C$ be an $\cF_T$-measurable random set of collapse times (with the value $\infty$ for no collapse) that covers the truth with probability at least $1-\alpha$ for every member of $\mathcal Q(M)$ with the given past. Then $\E|\widehat C\cap[T+H_-,T+H_+]|\ge(1-\alpha)(H_+-H_-)$ for $m\le\frac12$, and $\PP(\infty\in\widehat C)\ge1-\alpha$ for $m\ge\frac12$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Taylor's formula gives $q_T-rs-\frac M2s^2\le q(T+s)\le q_T-rs+\frac M2s^2$. (a) The upper bound has minimum $q_T-r^2/(2M)$ at $s=r/M$. If this is below $q_{\min}$ no continuation stays above $q_{\min}$; otherwise take $q''=M$ up to $s=r/M$ and a constant afterwards. (b) $H_-$ is the positive zero of the lower bound and $H_+$ the smaller zero of the upper one, which exists iff $r^2\ge2Mq_T$. With $q''\equiv c$ and $c$ running through $[-M,M]$, the first zero is continuous in $c$ as long as it exists, that is for $c\le r^2/(2q_T)$, and covers the interval for $m\le\frac12$. If $m>\frac12$, the values $c\le r^2/(2q_T)$ cover $[H_-,2H]$. For later times take $q''=c_1$ slightly above $r^2/(2q_T)$ until the slope vanishes at a small positive level, stay there as long as desired, then descend with $q''=-M$. (c) The collapsing and the plateau continuation coincide on $[0,T]$ and the probe on $[0,T]$ cannot depend on the future, so both laws on $\cF_T$ equal some $P$, and $P(A)+P(A^c)=1$. (d) Under this common law, $P(T+h\in\widehat C)\ge1-\alpha$ for every attainable $h$. Integrate over $h$ and use Fubini.
+\end{proof}
+
+\begin{remark}\label{rem:fifty}
+The theorem is elementary, and that is its force: no refinement of the statistics can help, because there is no information. The analyst cannot escape by declining to state $M$: reporting a date amounts to assuming $m<\frac12$, and reporting a short interval amounts to assuming that $m$ is small (Table~\ref{tab:climate}).
+\end{remark}
+
+For $m<\frac12$ a plateau must have deviated from the linear ramp already in the past. We now measure how visible that is. The null hypothesis is $q_0(t)=r(t_c-t)$ on $[0,T]$ in the linear model, with common initial law of variance at most $\sigma^2/(2\kappa_0(0))$. Let $N=\kappa_0(T)H$, the number of remaining memory times, and write $\tau=(T-t)/H$, $q_1=q_T(1+\tau+d(\tau))$.
+
+\begin{lemma}\label{lem:adm}
+$q_1$ is the past of a plateau in $\mathcal Q(M)$ if and only if $|d''|\le m$, $1+\tau+d\ge0$ and $(1+d'(0))_+^2\le2m(1+d(0))$.
+\end{lemma}
+\begin{proof}
+$|q_1''|=q_T|d''|/H^2$ and $q_T/H^2=M/m$. The slope at $T$ is $-r(1+d'(0))$; apply Theorem~\ref{thm:fifty}(a).
+\end{proof}
+
+\begin{theorem}[Price of excluding a plateau]\label{thm:plateau}
+\begin{enumerate}[label=(\alph*)]
+\item For $0<m<\frac12$ there is a plateau with
+\begin{equation}\label{eq:upper}
+ \KL(P_0\|P_1)\le N\,\frac{C_1}4\,\frac{(1-\sqrt{2m})^{7/2}}{m^{3/2}},\qquad C_1=\int_0^{1+\sqrt2}g(y)^2y^{-3/2}\dd y=\Cone\ldots,
+\end{equation}
+with $g$ given in the proof. Consequently a test with total error at most $10\%$ requires $N\ge4\ln5\; m^{3/2}/\bigl(C_1(1-\sqrt{2m})^{7/2}\bigr)$.
+\item If $m\le1/32$, $N\ge1$, $T\ge H/(4m)$ and the initial law is stationary, then \emph{every} plateau satisfies $\KL(P_0\|P_1)\ge c\,N\,m^{-3/2}$ with a universal $c>0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) By Corollary~\ref{cor:lin} and Lemma~\ref{lem:var}, with $x=1+\tau$,
+\begin{equation}\label{eq:klint}
+ \KL(P_0\|P_1)\le\int_0^T\frac{(\sqrt{q_1}-\sqrt{q_0})^2}{4\sqrt{q_0}}\dd t\le N\int_0^\infty\frac{(\sqrt{x+d}-\sqrt x)^2}{4\sqrt x}\dd\tau\le\frac N4\int_0^\infty d^2x^{-3/2}\dd\tau,
+\end{equation}
+since $\sqrt{x+d}+\sqrt x\ge\sqrt x$. Let $p=1-\sqrt{2m}\in(0,1)$ and $d(\tau)=(p^2/m)\,g(m\tau/p)$ with
+\[g(y)=\begin{cases}-y+\tfrac12y^2,&0\le y\le1+\frac1{\sqrt2},\\-\tfrac12(1+\sqrt2-y)^2,&1+\frac1{\sqrt2}\le y\le1+\sqrt2,\\0,&y\ge1+\sqrt2.\end{cases}\]
+At $y=1+1/\sqrt2$ both branches have value $-\frac14$ and slope $1/\sqrt2$; thus $g\in C^{1,1}$, $|g''|\le1$ and $|d''|\le m$. At zero $d(0)=0$ and $1+d'(0)=1-p=\sqrt{2m}$, which is equality in Lemma~\ref{lem:adm}. Positivity: on the first branch $1+\tau+d=1+(1-p)\tau+\frac m2\tau^2>0$; on the second $|d|\le p^2/(4m)<\tau$. Finally $x^{-3/2}\le\tau^{-3/2}$ and the substitution $y=m\tau/p$ give $\int d^2x^{-3/2}\dd\tau\le p^{7/2}m^{-3/2}C_1$. For the last claim use the Bretagnolle--Huber inequality \cite[Section~2.4]{tsybakov2009}: error probabilities satisfy $p_1+p_2\ge\frac12e^{-\KL}$.
+
+(b) \emph{Variance from below.} Extend $\kappa_0$ by the constant $\kappa_0(0)$ to negative times. With $s=(1+\tau)H$ we have $\kappa_0\le\sqrt2\,\kappa_0(t)$ on $[t-s,t]$, and $\kappa_0(t)s=N(1+\tau)^{3/2}\ge1$. Hence $\vt_0(t)\ge\int_0^se^{-2\sqrt2\kappa_0(t)y}\dd y\ge(1-e^{-2\sqrt2})/(2\sqrt2\,\kappa_0(t))$, so that with $c_1=(1-e^{-2\sqrt2})/\sqrt2$
+\[\KL(P_0\|P_1)\ge\frac{c_1}4N\int(\sqrt{x+d}-\sqrt x)^2x^{-1/2}\dd\tau.\]
+\emph{Integrand.} If $d\le3x$ then $(\sqrt{x+d}-\sqrt x)^2\ge d^2/(9x)$. If $d>3x$ then $\sqrt{x+d}\ge2\sqrt x$ and the square is at least $(x+d)/4\ge x$. Put $s=m\tau$ and $D(s)=m\,d(s/m)$, so $|D''|\le1$. For $s\le\frac14$ we have $m+s<1$, and therefore
+\[\KL(P_0\|P_1)\ge\frac{c_1}4\,N\,m^{-3/2}\int_0^{1/4}f(s)\dd s,\qquad f(s)=\min\bigl(D(s)^2/9,\sqrt s\bigr).\]
+\emph{Dichotomy.} If $1+d(0)\ge1/(8m)$, then $D(0)\ge\frac18-m\ge\frac3{32}$. Otherwise $2m(1+d(0))<\frac14$, so $1+d'(0)<\frac12$ by Lemma~\ref{lem:adm} and $D'(0)<-\frac12$. In the first case $|D(0)-2D(h)+D(2h)|\le h^2\le\frac1{64}$ for $h\le\frac18$, hence $\max(|D(h)|,|D(2h)|)\ge\frac5{192}$. In the second case $|D(2h)-D(h)-hD'(0)|\le\frac32h^2$, hence $|D(h)|+|D(2h)|\ge\frac h2-\frac32h^2\ge\frac h4$ for $h\le\frac16$, and the maximum is at least $h/8$. In both cases $f(h)+f(2h)\ge c_2h^2$ for $h\le\frac18$ with a universal $c_2>0$. Since $\int_0^{1/8}(f(h)+f(2h))\dd h\le\frac32\int_0^{1/4}f$, the integral is bounded below by a universal positive constant.
+\end{proof}
+
+Part (a) loses constants. Table~\ref{tab:plateau} uses explicit three-piece paths ($d''=m,\pm m,\mp m$ with $d(0)=e$, first switch at $\tau_1$, equality in Lemma~\ref{lem:adm}) and the exact integrand of \eqref{eq:klint}, evaluated in ball arithmetic. Its last column is a rigorous \emph{necessary} condition; part (b) bounds a divergence and does not provide a test.
+
+\begin{table}[t]\centering\small
+\caption{Certified plateaus. $\widehat\Phi$: upper bound on $\KL/N$. Last column: lower bound on the number $\kappa_TH$ of remaining memory times needed by any test with total error $\le10\%$. For $m\ge\frac12$ the requirement is infinite.}\label{tab:plateau}
+\begin{tabular}{@{}ccccc@{}}\toprule $m$ & $e$ & $\tau_1$ & $\widehat\Phi(m)$ & required $\kappa_TH$\\ \midrule
+\tabinput{tab_plateau.tex}\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{plateau.pdf}
+\caption{(a) One past and the envelope of its futures at $m=\frac12$: from the earliest collapse at $H_-$ to a path that never crosses zero. (b) Certified lower bound of Table~\ref{tab:plateau}. The dashed line is the value of $\kappa_TH$ in the climate-scaled example of Section~\ref{sec:exp}; it is not an estimate for the real ocean.}\label{fig:plateau}\end{figure}
+
+\section{The information ceiling at the fold}\label{sec:ceiling}
+
+Assume now the most favourable model: an exactly linear ramp. Does a trajectory observed up to the brink reveal $t_c$ with unlimited precision?
+
+\subsection{Slow solution and variance}
+In canonical units the noiseless equation is $-\xi'(z)=z-\xi^2$. Its only solution that stays positive for large $z$ is
+\begin{equation}\label{eq:airy}
+ \xib(z)=-\Ai'(z)/\Ai(z),\qquad \xib'=\xib^2-z .
+\end{equation}
+Linearising \eqref{eq:fold} about it gives fluctuations with restoring rate $\kappa(t)=2k\xib(k(t_c-t))$ and variance $\sigma^2V(z)/k$, where
+\begin{equation}\label{eq:V}
+ V'=4\xib V-1,\qquad V(z)=\Ai(z)^{-4}\int_z^\infty\Ai(x)^4\dd x .
+\end{equation}
+These formulas are due to \citet{peters2012}. The restoring rate does \emph{not} vanish at $t_c$: the slow solution lags behind the equilibrium, which is the freeze-out of the Kibble--Zurek picture. The variance at the fold has a closed form.
+
+\begin{proposition}\label{prop:ln3}
+$\displaystyle\int_0^\infty\Ai(x)^4\dd x=\frac{\ln3}{24\pi^2}$, hence $V(0)=\dfrac{\ln3}{24\pi^2\Ai(0)^4}=\Vzero\ldots$
+\end{proposition}
+The value of the integral belongs to the literature on Airy moments, see \cite{laurenzi1993}; a self-contained proof is in Appendix~\ref{app:ln3}.
+
+\subsection{Finite information}
+\begin{definition}
+The \emph{fluctuation experiment} consists of observing the Ornstein--Uhlenbeck process with rate $\kappa(t)=2k\xib(k(t_c-t))$ and noise $\sigma$ from the remote past up to $t_c-z/k$, with $a$ and $\nu$ known.
+\end{definition}
+This is what remains of \eqref{eq:fold}, to first order in $\varepsilon$, after an unknown trend has been removed. Knowing $a$ and $\nu$ only makes the task easier.
+
+\begin{theorem}[Ceiling]\label{thm:ceiling}
+The Fisher information about $t_c$ in the fluctuation experiment is $k^2J(z)$ with
+$J(z)=\int_z^\infty4\xib'(x)^2V(x)\dd x$, and
+\begin{enumerate}[label=(\alph*)]
+\item $J$ is finite on $[0,\infty)$, with $J(0)=\JA\pm\JArad$;
+\item $\displaystyle\frac1{2\sqrt z}-\frac{11}{64z^2}\le J(z)\le\frac1{2\sqrt z}$ for $z>0$;
+\item $z^2J(z)=1$ has a unique root $z^*\in[\ZstarLo,\ZstarHi]$. If the remaining time satisfies $H\le z^*k^{-1}$, every unbiased estimator of $t_c$ in this experiment has $\sd(\hat t_c)\ge H$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+$\partial\kappa/\partial t_c=2k^2\xib'$, $\vt=V/k$ and $\dd t=\dd z/k$ in absolute value; Corollary~\ref{cor:lin} gives the formula. We need six elementary bounds on $[0,\infty)$.
+\begin{enumerate}[label=(\arabic*)]
+\item $\xib'>0$, so $\xib>\sqrt z$. Differentiating, $\xib''=2\xib\xib'-1$. If $\xib'(z_0)\le0$ then $\xib''\le-1$ as long as $\xib'\le0$, which therefore persists, and $\xib\to-\infty$; but $\xib>0$.
+\item $\xib''\le0$, that is $\xib'\le1/(2\xib)$. If $2\xib\xib'>1$ at $z_0$, then $\xib'$ increases from there on and cannot tend to zero, whereas $\xib'=\xib^2-z\to0$.
+\item $h:=\xib''+\xib'^2/\xib\ge0$. We have $\xib'''=2\xib h$. If $h(z_0)<0$, then $h'=2\xib h+2\xib'\xib''/\xib-\xib'^3/\xib^2<0$, so $h$ stays below a negative constant, $\xib''\le h$, and $\xib'\to-\infty$, against (1). With (2) this gives $\xib'\ge\frac1{2\xib}\bigl(1-\frac1{4\xib^3}\bigr)$.
+\item $V\le1/(4\xib)$, that is $V'\le0$. By (1), $V(z)\le\int_z^\infty e^{-4\sqrt z(x-z)}\dd x\to0$. If $V'>0$ at a point, then $V''=4\xib'V+4\xib V'>0$ from there on and $V$ increases, a contradiction.
+\item $g:=V'+\xib'V/\xib\ge0$. We have $V''=4\xib g$, and $(\xib'/\xib)'\le0$ by (2). If $g(z_0)<0$, then $V'<0$ and $g'=V''+(\xib'/\xib)V'+(\xib'/\xib)'V<0$, so $V''$ stays below a negative constant and $V$ becomes negative. Hence $V\ge\frac1{4\xib}\bigl(1-\frac1{8\xib^3}\bigr)$.
+\item By (3) and (5), $\xib'''\ge0$ and $V''\ge0$. Thus $\xib'$ and $V$ are positive, decreasing and convex, and so is $4\xib'^2V$.
+\end{enumerate}
+By (2) and (4), $4\xib'^2V\le1/(4\xib^3)\le\frac14z^{-3/2}$, which gives finiteness at infinity and the upper bound in (b). For the lower bound, $\xib(0)^3>\frac14$, so the brackets in (3) and (5) lie in $[0,1]$ and $4\xib'^2V\ge\frac1{4\xib^3}\bigl(1-\frac5{8\xib^3}\bigr)$. Since $\xib^2\le z+1/(2\sqrt z)$, we get $\xib^{-3}\ge z^{-3/2}(1-\frac34z^{-3/2})$ and $4\xib'^2V\ge\frac14z^{-3/2}(1-\frac{11}8z^{-3/2})$; integrate. The value $J(0)$ is certified numerically: by (6) the trapezoidal and midpoint rules enclose the integral (Appendix~\ref{app:arb}). (c) The Cram\'er--Rao bound with $z=kH$ reads $\sd(\hat t_c)/H\ge(z^2J(z))^{-1/2}$. For $z\le1$, $z^2J\le J(0)<1$. For $z\ge1$, $(z^2J)'=2zJ-4z^2\xib'^2V\ge z\bigl(\frac1{\sqrt z}-\frac{11}{32z^2}-\frac1{4\sqrt z}\bigr)>0$, and $z^2J\to\infty$ by (b). The root is located in ball arithmetic.
+\end{proof}
+
+Far from the fold $k^2J(z)\simeq\kappa_T/(4H)$: the relative error of $t_c$ is about $2/\sqrt{\kappa_TH}$, governed by the number of remaining memory times. The last stretch adds almost nothing. If $X$ is measured on an absolute scale and $a$, $\nu$ are known, the trend itself is informative: by Proposition~\ref{prop:gir} the information about $t_c$ is exactly $\nu^2\E[T\wedge\zeta]/\sigma^2$, linear in the lived time and independent of any probe except through survival.
+
+\subsection{What the square-root surrogate gets wrong}
+Statistical practice often replaces $\kappa(t)$ by $c\sqrt{t_c-t}$, exact in the quasi-static limit with $c=2k^{3/2}$, all the way to the fold.
+
+\begin{proposition}\label{prop:sur}\Lean\
+For $\kappa=c\sqrt{t_c-t}$ and $h=c^{2/3}(t_c-t)$ the variance is $\sigma^2c^{-2/3}w(h)$ and the information about $t_c$ is $\frac14c^{4/3}J_s(h)$ with
+\[w(h)=\int_h^\infty e^{-\frac43(x^{3/2}-h^{3/2})}\dd x,\qquad J_s(h)=\int_h^\infty\frac{w(x)}x\dd x .\]
+Moreover $w(0)=w_0:=(\frac34)^{2/3}\Gamma(\frac53)=\Wzero\ldots$, and as $h\to0$
+\[J_s(h)=w_0\bigl[\ln(1/h)+C\bigr]+o(1),\qquad C=\tfrac23\Bigl(\tfrac\pi{\sqrt3}-\gamma_E-\ln\tfrac43\Bigr)=\LogC\ldots\]
+In particular the surrogate overstates the variance at the fold by the universal factor
+\[\Bigl(\frac38\Bigr)^{2/3}\frac{24\pi^2\,\Gamma(5/3)\Ai(0)^4}{\ln3}=\SurRatio\ldots\]
+and predicts unlimited information where there is a finite amount.
+\end{proposition}
+\begin{proof}
+The representations follow from Corollary~\ref{cor:lin} by substitution, and $w(0)$ from $y=\frac43x^{3/2}$. With $y=x^{3/2}$, $P=h^{3/2}$, $w=\frac23\int_0^\infty(P+Q)^{-1/3}e^{-4Q/3}\dd Q$, so for $\alpha=2s/3\in(0,\frac13)$
+\begin{align*}\int_0^\infty h^{s-1}w(h)\dd h&=\frac49\,\frac{\Gamma(\alpha)\Gamma(\frac13-\alpha)}{\Gamma(\frac13)}\,\Gamma\bigl(\alpha+\tfrac23\bigr)\bigl(\tfrac34\bigr)^{\alpha+2/3}\\&=w_0\Bigl[\frac1s+\tfrac23\bigl(\psi(\tfrac23)-\psi(\tfrac13)-\gamma_E+\ln\tfrac34\bigr)\Bigr]+O(s),\end{align*}
+with $\psi(\frac23)-\psi(\frac13)=\pi\cot(\pi/3)$. Because $w-w_0=O(h)$ at zero and $w/x$ is integrable at infinity, the finite part at $s=0$ equals $\lim_{h\to0}[J_s(h)+w_0\ln h]$. For the ratio use $c=2k^{3/2}$ and Proposition~\ref{prop:ln3}.
+\end{proof}
+
+The discrepancy has a simple cause: $\partial\kappa/\partial t_c\sim(t_c-t)^{-1/2}$ is singular for the surrogate and bounded for the fold (Figure~\ref{fig:ceiling}). Away from the fold the surrogate is accurate and gives simple formulas.
+
+\begin{proposition}\label{prop:qs}\Lean\
+For $\kappa=c\sqrt{t_c-t}$ on $[0,T]$ with the quasi-stationary variance $\vt=1/(2\kappa)$, $H=t_c-T$ and $\eta=\sqrt{H/t_c}$, the information about $t_c$ is $\frac{\kappa_T}{4H}(1-\eta)$ if $c$ is known, and $\frac{\kappa_T}{4H}\,\frac{(1-\eta)^3}{1+\eta+\eta^2}$ if $c$ is unknown.
+\end{proposition}
+\begin{proof}
+$I_{tt}=\frac c4(H^{-1/2}-t_c^{-1/2})$, $I_{tc}=\frac12(\sqrt{t_c}-\sqrt H)$, $I_{cc}=\frac1{3c}(t_c^{3/2}-H^{3/2})$. With $A=\sqrt{t_c}$, $B=\sqrt H$ the Schur complement is $\frac c4(A-B)\bigl[\frac1{AB}-\frac3{A^2+AB+B^2}\bigr]=\frac c4\frac{(A-B)^3}{AB(A^2+AB+B^2)}$.
+\end{proof}
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{ceiling.pdf}
+\caption{Approach to the fold, time running to the right. (a) Variance; dots: simulated box model of Section~\ref{sec:exp} at the fold for three noise levels, bars $\pm2$ standard errors. (b) Information about $t_c$: the quasi-static law $\propto H^{-1/2}$ turns into a logarithm for the surrogate and saturates for the true fold.}\label{fig:ceiling}\end{figure}
+
+\begin{remark}
+Theorem~\ref{thm:ceiling} is a small-noise statement. At finite $\varepsilon$ some paths escape before $t_c$ \cite{berglund2002,herbert2017}; conditioning on survival, the simulated variance stays within \AiryDev\% of $V(0)$ for the three noise levels tested.
+\end{remark}
+
+\section{Non-normal masquerades}\label{sec:mask}
+
+Suppose the fluctuations seem to announce a fold. Could they come from a system that is not losing resilience? Consider the \emph{mask}
+\begin{equation}\label{eq:mask}
+ \dd Z=(-\lambda_1Z+\gamma W)\dd t+\sigma\dd W_1,\qquad \dd W=-\lambda_2W\dd t+s\dd W_2,\qquad\lambda_1,\lambda_2>0,
+\end{equation}
+of which only $Z$ is observed. The matrix is triangular, so its eigenvalues are $-\lambda_1,-\lambda_2$ whatever the shear $\gamma$, and the resilience is $\min(\lambda_1,\lambda_2)$. For constant coefficients the spectral density of $Z$ is $\sigma^2(\omega^2+\eta^2)/\bigl((\omega^2+\lambda_1^2)(\omega^2+\lambda_2^2)\bigr)$, with $\eta^2=\lambda_2^2+\gamma^2s^2/\sigma^2$.
+
+\begin{theorem}[Masks]\label{thm:mask}\Lean\
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Exact variance mask.)} Let $\kappa\in C[0,T]$, $0<\kappa(0)$, $\kappa<\lambda$, and let $v$ be the variance of the Ornstein--Uhlenbeck process with rate $\kappa$, $v(0)=\sigma^2/(2\kappa(0))$. Take $\lambda_1=\lambda_2=\lambda$, $s=1$, $W$ stationary, $\E Z(0)W(0)=\sqrt{P(0)}$ and $\gamma=(\lambda-\kappa)v/\sqrt P$, where
+\[P'=-4\lambda P+(\lambda-\kappa)v/\lambda,\qquad P(0)=(\lambda-\kappa(0))v(0)/(4\lambda^2).\]
+Then $\E Z(t)^2=v(t)$ for all $t\in[0,T]$, while both eigenvalues remain $-\lambda$.
+\item \emph{(Obstruction.)} Let a stationary mask with $\lambda_1,\lambda_2>\kappa$ and the same $\sigma$ have the same variance as the Ornstein--Uhlenbeck process with rate $\kappa$. Then its autocorrelation satisfies $\rho(\Delta)<e^{-\kappa\Delta}$ for \emph{every} $\Delta>0$.
+\item \emph{(Loophole.)} If only samples at spacing $\Delta$ are available and $\sigma$ is free, variance and lag-one autocorrelation can both be matched within the family $\lambda_1=\lambda_2=\lambda$ if and only if $e^{-\kappa\Delta}<e^{-\lambda\Delta}(1+\lambda\Delta)$.
+\item \emph{(Rate.)} Under continuous observation with common $\sigma$, the divergence of the Ornstein--Uhlenbeck law from the mask grows at the rate
+\begin{equation}\label{eq:rate}
+ \mathcal R=\frac{A^2\eta\kappa+B^2}{4\eta\kappa(\eta+\kappa)},\quad A=\lambda_1+\lambda_2-\eta-\kappa,\ B=\lambda_1\lambda_2-\eta\kappa,\qquad
+ \mathcal R\ge\frac{(\lambda_1-\kappa)^2(\lambda_2-\kappa)^2}{4\kappa(\eta+\kappa)^2}.
+\end{equation}
+\item \emph{(Quartic law.)} For $\lambda_1=\lambda_2=\lambda$ and $\eta=\lambda-\kappa+\varrho$, $\varrho=\sqrt{(\lambda-\kappa)^2+\lambda^2}$, equality holds and $\mathcal R=(\lambda-\kappa)^4/\bigl(4\kappa(\lambda+\varrho)^2\bigr)$. Over all masks with $\lambda_1,\lambda_2\ge\lambda_0$, $\inf\mathcal R=(1+o(1))(\lambda_0-\kappa)^4/(16\lambda_0^3)$ as $\kappa\uparrow\lambda_0$.
+\item \emph{(Probing.)} A deterministic probe $u$ acting on $Z$, with known baseline, adds $\frac1{2\sigma^2}\|\mathcal Lu\|^2$ to the divergence, where $\mathcal L$ has transfer function $(\lambda_1-\kappa)(p+\lambda_2)/\bigl((p+\eta)(p+\kappa)\bigr)$. A constant probe $u_0$ adds $u_0^2(\lambda_1-\kappa)^2\lambda_2^2/(2\sigma^2\eta^2\kappa^2)$ per unit time.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) $\E W^2=1/(2\lambda)$ in the stationary state. The function $p=\sqrt P$ satisfies $p'=-2\lambda p+\gamma/(2\lambda)$, which is the equation of $\E ZW$. Then $(\E Z^2)'=-2\lambda\E Z^2+2\gamma p+\sigma^2$ with $\gamma p=(\lambda-\kappa)v$, and $v$ solves it because $-2\lambda v+2(\lambda-\kappa)v+\sigma^2=-2\kappa v+\sigma^2=v'$. $P$ stays positive since $P(0)>0$ and the forcing is positive. The initial covariance is admissible because $P(0)\le v(0)/(2\lambda)$ is equivalent to $\lambda-\kappa(0)\le2\lambda$.
+
+(b) Let $D(\Delta)$ be the autocovariance of the mask minus that of the Ornstein--Uhlenbeck process. It is a combination of $e^{-\lambda_1\Delta}$, $e^{-\lambda_2\Delta}$ (or $\Delta e^{-\lambda\Delta}$) and $e^{-\kappa\Delta}$, the last with coefficient $-v$. We have $D(0)=0$, and $D'(0^+)=-\frac{\sigma^2}2+\frac{\sigma^2}2=0$ because both processes have the same quadratic variation. A nontrivial combination of three such functions has at most two real zeros with multiplicity, so $D\ne0$ on $(0,\infty)$, and its sign is that of $-ve^{-\kappa\Delta}$, which dominates at infinity.
+
+(c) For equal eigenvalues $\rho_\eta(\Delta)=e^{-\lambda\Delta}\bigl(1+\lambda\Delta\frac{\eta^2-\lambda^2}{\eta^2+\lambda^2}\bigr)$. As $\eta$ runs through $[\lambda,\infty)$ it covers $[e^{-\lambda\Delta},e^{-\lambda\Delta}(1+\lambda\Delta))$; adjust the variance with $\sigma$.
+
+(d) The stationary innovation of the mask is $\frac{(p+\lambda_1)(p+\lambda_2)}{p+\eta}Z$, and the operator equals $p+(\lambda_1+\lambda_2-\eta)+\frac R{p+\eta}$ with $R=B-\eta A$. Under the Ornstein--Uhlenbeck law the difference of the two drifts is $AZ+RY$, where $Y'=-\eta Y+Z$. The moments are $\E Z^2=\frac{\sigma^2}{2\kappa}$, $\E ZY=\frac{\sigma^2}{2\kappa(\kappa+\eta)}$, $\E Y^2=\E ZY/\eta$. By Girsanov's theorem in the observed filtration \cite{liptser2001} and the exponential convergence of the Kalman--Bucy filter,
+\[\mathcal R=\frac{\E(AZ+RY)^2}{2\sigma^2}=\frac{A^2\eta(\kappa+\eta)+2AR\eta+R^2}{4\kappa\eta(\kappa+\eta)},\]
+which is \eqref{eq:rate} after inserting $R$. Next, $(\lambda_1-\kappa)(\lambda_2-\kappa)=B-\kappa A$ and by Cauchy--Schwarz $(B-\kappa A)^2\le(B^2+\eta\kappa A^2)(1+\kappa/\eta)$.
+
+(e) Equality in Cauchy--Schwarz means $\eta A=-B$, that is $\eta^2-2(\lambda-\kappa)\eta-\lambda^2=0$; then $\eta+\kappa=\lambda+\varrho$. For the infimum, if $\eta\le2(\lambda_1+\lambda_2)$ then \eqref{eq:rate} yields $\sqrt{4\kappa\mathcal R}\ge(\lambda_1-\kappa)(\lambda_2-\kappa)/(2\lambda_1+2\lambda_2+\kappa)$, increasing in both $\lambda_i$. If $\eta>2(\lambda_1+\lambda_2)$ then $-A\ge\frac12(\eta+\kappa)$ and $\mathcal R\ge A^2/(4(\eta+\kappa))\ge\lambda_0/4$. So $\inf\mathcal R>0$. For masks whose rate does not exceed the claimed value, $A^2/(4(\eta+\kappa))\le\mathcal R\to0$ forces $\eta+\kappa=(\lambda_1+\lambda_2)(1+o(1))$; insert this in \eqref{eq:rate} and use the same monotonicity. The first part of (e) attains the value.
+
+(f) The innovation of the mask becomes $\frac{(p+\lambda_1)(p+\lambda_2)}{p+\eta}\bigl(Z-\frac u{p+\lambda_1}\bigr)$, and the mean of $Z$ under the Ornstein--Uhlenbeck law is $u/(p+\kappa)$.
+\end{proof}
+
+A resilient Ornstein--Uhlenbeck process with rate $\lambda$ is told apart from one with rate $\kappa$ at the rate $(\lambda-\kappa)^2/(4\kappa)$. The mask turns a quadratic law into a quartic one (the $\eta$ of part (e) minimises the rate only asymptotically as $\kappa\uparrow\lambda$, but is close to the minimiser elsewhere), and a probe restores the quadratic order (Figure~\ref{fig:masks}a). For $\kappa\to0$ the rate does not vanish: close enough to the fold the disguise fails by itself. The variance, however, never helps, whatever the record length.
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{masks.pdf}
+\caption{(a) Evidence per relaxation time $1/\lambda$, from Theorem~\ref{thm:mask}, with $\lambda_1=\lambda_2=\lambda$ and, for the lower and upper curves, the $\eta$ of part (e), which is near-optimal for the mask. (b) May's grazing model approaching its fold against a resilient twin with the same variance path (simulation, Section~\ref{sec:exp}); chance level is $\frac12$. The Kalman--Bucy detector knows both models.}\label{fig:masks}\end{figure}
+
+\section{Safe probing}\label{sec:probe}
+
+\subsection{Safety is a pathwise property}
+\begin{theorem}[Safety]\label{thm:safe}\Lean\
+Let $X^0,X^u$ solve $\dd X=(f(t,X)+u)\dd t+\sigma\dd W$, with $u=0$ and with a non-anticipating, locally integrable $u\ge0$, the same $W$ and the same initial value, $f$ locally Lipschitz in $x$. Then $X^u\ge X^0$ up to the first explosion. For every level $L$ the first passage below $L$ satisfies $\tau_L(X^u)\ge\tau_L(X^0)$, and explosion to $-\infty$ is not accelerated. In particular $\PP(\tau_L(X^u)\le T)\le\PP(\tau_L(X^0)\le T)$.
+\end{theorem}
+\begin{proof}
+$D=X^u-X^0$ has no martingale part: $D'=\ell D+u$ with $\ell$ the difference quotient of $f$, locally bounded. So $D(t)=\int_0^t\exp(\int_s^t\ell)\,u(s)\dd s\ge0$.
+\end{proof}
+The probe may depend on $X^u$ itself, on estimates and on extraneous randomness. The theorem needs no knowledge of $a$, $\nu$, $t_c$ or $\sigma$, but it needs the \emph{orientation} of the fold. With the wrong sign the same probe hastens tipping, and for a symmetric subcritical pitchfork or a Hopf bifurcation, where escape is possible on both sides, there is no safe sign. For an explicit Euler scheme the conclusion holds only as long as the one-step map is increasing, that is for $x\le1/(2a\Delta t)$ in \eqref{eq:fold}.
+
+\subsection{Known baseline: safety is free}
+Consider the linear response model $\dd X=(-\kappa_\theta(t)X+u)\dd t+\sigma\dd W$ with $\theta\in\R^p$, $\E X_0=0$, and put $Ku(t)=\int_0^te^{-\int_s^t\kappa}u(s)\dd s$. For deterministic $u$ the information matrix is
+$M(u)=M(0)+\sigma^{-2}\int_0^T(\nabla\kappa)(\nabla\kappa)^\top(Ku)^2\dd t$.
+
+\begin{theorem}[Loewner monotonicity]\label{thm:free}\Lean\
+$M(|u|)\succeq M(u)$. Therefore, for every design criterion that is monotone in the Loewner order (D, A, c, E, and Schur complements for nuisance parameters) and every constraint that depends on $|u|$ only, a nonnegative, hence safe, probe is as good as any other. The same holds for the divergence between two rates $\kappa_1,\kappa_2$.
+\end{theorem}
+\begin{proof} The kernel of $K$ is positive, so $|Ku|\le K|u|$. \end{proof}
+
+For $p=1$ and fixed energy $\int u^2\le E$, Mehra's principle \cite{mehra1974a} gives the leading eigenfunction of $K^*\dot\kappa^2K$, $\dot\kappa=\partial_\theta\kappa$; if $\dot\kappa\ne0$ almost everywhere, Jentzsch's theorem \cite{jentzsch1912} makes it simple and strictly positive on $[0,T)$. For constant $\kappa,\dot\kappa$ it is $\sin(\omega(T-t))$ with $\omega\cot(\omega T)=-\kappa$, $\omega\in(\frac\pi{2T},\frac\pi T)$, and the gain is $\dot\kappa^2E/\bigl(\sigma^2(\kappa^2+\omega^2)\bigr)$: a slow wave, not a train of pulses. For periodic pulses of width $\delta$ and period $\Pi$ the efficiency relative to a constant probe of equal energy is, in the periodic regime,
+\begin{equation}\label{eq:pulse}
+ 1-\frac{2\sinh(\kappa\delta/2)\sinh(\kappa(\Pi-\delta)/2)}{\kappa\delta\,\sinh(\kappa\Pi/2)},
+\end{equation}
+obtained by solving the periodic linear equation piecewise. It equals the duty cycle $\delta/\Pi$ when $\kappa\Pi\to0$ and is about $\kappa\delta/2$ when $\kappa\delta\ll1\ll\kappa\Pi$: short pulses waste most of their energy.
+
+\subsection{Unknown baseline: the total-variance law}
+The gain above scales with $E/\sigma^2$, unlike the passive information, which does not depend on $\sigma$. That comparison is unfair. The passive experiment was limited because the trend was treated as unknown, and an unknown trend also absorbs the mean response to a probe. The next theorem settles the matter for
+\begin{equation}\label{eq:base}
+ \dd X=\bigl(h(t)+u-\kappa(t)X\bigr)\dd t+\sigma\dd W,\qquad h\in L^2[0,T]\text{ unknown},
+\end{equation}
+and any non-anticipating policy $u$, including feedback and randomisation, with $\E_1\int_0^T(X^2+u^2)\dd t<\infty$.
+
+\begin{theorem}[Total-variance law]\label{thm:tv}\Lean\
+\begin{enumerate}[label=(\alph*)]
+\item For all $\kappa_1,\kappa_2$ bounded and $h_1\in L^2$,
+\begin{equation}\label{eq:tv}
+ \min_{h_2\in L^2}\KL(P_{\kappa_1,h_1}\|P_{\kappa_2,h_2})=\frac1{2\sigma^2}\int_0^T(\kappa_1-\kappa_2)^2\,\Var_1(X_t)\dd t,
+\end{equation}
+attained at $h_2=h_1+(\kappa_2-\kappa_1)\E_1X_t$. The efficient information for a scalar parameter is $\sigma^{-2}\int\dot\kappa^2\Var(X_t)\dd t$.
+\item If $u$ is deterministic, $\Var_1(X_t)$ does not depend on $u$: no energy and no waveform improves on passive observation.
+\item If $u$ is randomised independently of $W$, $\Var_1(X_t)=v_1(t)+\Var\bigl((Ku)(t)\bigr)$, where $v_1$ is the passive variance.
+\item Under an expected energy budget $\E\int u^2\le E$, the supremum of the information gain over open-loop randomised \emph{safe} probes is $(E/\sigma^2)\lambda_{\max}(K^*\dot\kappa^2K)$, the same as with known baseline. If the budget must hold for each realisation, the supremum lies between $\frac14$ and $1$ times this value.
+\item If two copies share $h$ and have independent noises, one passive and one with deterministic $u$, the gain is $\frac1{2\sigma^2}\int\dot\kappa^2(Ku)^2\dd t$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) The drift difference is $h_1-h_2-(\kappa_1-\kappa_2)X_t$. By Proposition~\ref{prop:gir}, conditionally on the randomisation, whose law is common, $\KL$ is the time integral of $\frac1{2\sigma^2}\E_1(c_t-(\kappa_1-\kappa_2)X_t)^2$ with $c=h_1-h_2$. At each $t$ the minimum over $c_t$ is the variance, and the minimiser is in $L^2$ by the moment assumption. The efficient information results from projecting the score $-\sigma^{-1}\int\dot\kappa X\dd W$ onto the complement of $\{\sigma^{-1}\int g\dd W:g\in L^2\}$. (b) $X-\E X$ solves the equation without $u$ and $h$. (c) Independence. (d) $\Var(Ku)\le\E(Ku)^2$ and $\langle u,K^*\dot\kappa^2Ku\rangle\le\lambda_{\max}\|u\|^2$ give the upper bound. For the lower one let $\varphi\ge0$ be the normalised leading eigenfunction and $u=\varphi\sqrt{E/\pi}$ with probability $\pi$, zero otherwise: the gain is $(1-\pi)\lambda_{\max}E/\sigma^2$, and $\pi\to0$. With almost sure energy take $\pi=\frac12$ and amplitude $\varphi\sqrt E$. (e) $\min_c\sum_i(c-\delta m_i)^2=\delta^2(m_1-m_2)^2/2$.
+\end{proof}
+
+The law is Fisher's argument for randomisation \cite{fisher1935} in continuous time: the baseline is fixed before the coin is tossed, so it can absorb the average response but not the outcome of the toss. The limit $\pi\to0$ in (d) maximises average information, not power, since the probe is almost never applied; independent on/off blocks are a sensible compromise. A random \emph{sign} is more efficient still, but not safe.
+
+Equation \eqref{eq:tv} is a statement about linear response. For $\dd X=(h+u+f(t,X;\theta))\dd t+\sigma\dd W$ the same proof gives $\frac1{2\sigma^2}\int\Var_1\bigl(f(t,X_t;\theta_1)-f(t,X_t;\theta_2)\bigr)\dd t$. For the fold, $f=-aX^2$ and $\Var(X^2)\simeq4(\E X)^2\Var X$, so that a deterministic displacement does inform about the curvature, but with a gain of order one in $\sigma$ rather than $1/\sigma^2$.
+
+\subsection{Baseline in a finite-dimensional class: the price of safety}
+Between the two extremes, let $h$ range over a finite-dimensional space $\cH$ that contains the background mean contribution. The gain of a deterministic probe is $\sigma^{-2}\langle u,Gu\rangle$ with $G=(\dot\kappa K)^*P_{\cH}^\perp(\dot\kappa K)$, a compact nonnegative operator whose kernel need not be positive, so that the optimal input may change sign.
+
+\begin{theorem}[Price of safety]\label{thm:price}\Lean\
+For every compact self-adjoint $G\succeq0$ on $L^2[0,T]$,
+\begin{align}
+ \sup_{u\ge0,\ \|u\|^2\le E}\langle u,Gu\rangle&\ge\tfrac12\sup_{\|u\|^2\le E}\langle u,Gu\rangle, &
+ \sup_{0\le u\le U}\langle u,Gu\rangle&\ge\tfrac14\sup_{|u|\le U}\langle u,Gu\rangle .
+\end{align}
+The constant $\frac12$ is optimal in this class, and the second inequality is an equality whenever $G1=0$.
+\end{theorem}
+\begin{proof}
+Let $\varphi=\varphi_+-\varphi_-$ be a normalised leading eigenfunction and $S=G^{1/2}$. Then $\lambda_{\max}=\|S\varphi_+-S\varphi_-\|^2\le2(\|S\varphi_+\|^2+\|S\varphi_-\|^2)\le2\max(R_+,R_-)(\|\varphi_+\|^2+\|\varphi_-\|^2)$, with $R_\pm$ the Rayleigh quotients of $\varphi_\pm\ge0$. Optimality: $G=\psi\otimes\psi$, $\psi=(\varphi_1-\varphi_2)/\sqrt2$ with $\varphi_i\ge0$ orthonormal and disjointly supported. For amplitudes write $u=u_1-u_2$ with $u_1=\frac{U+u}2$, $u_2=\frac{U-u}2\in[0,U]$; then $\langle u,Gu\rangle\le(\|Su_1\|+\|Su_2\|)^2\le4\max_i\langle u_i,Gu_i\rangle$. If $G1=0$ and $0\le u\le U$, $\langle u,Gu\rangle=\langle u-\frac U2,G(u-\frac U2)\rangle$ and $|u-\frac U2|\le\frac U2$.
+\end{proof}
+
+Figure~\ref{fig:baseline}b shows the price for polynomial baselines: it starts at one, as Theorem~\ref{thm:free} demands, and reaches \PriceE\ and \PriceA\ for \PriceDim\ dimensions, close to the bounds. These are linear-response statements. For large probes on the nonlinear fold the price can be higher, because pushing away from the fold makes the system stiffer and less responsive; Section~\ref{sec:exp} confirms it.
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{baseline.pdf}
+\caption{(a) Likelihood-ratio test between two rates when the baseline is adversarial (Theorem~\ref{thm:tv}), simulated. A deterministic probe leaves the error unchanged at any amplitude; randomising the same safe pulses lowers it. (b) Price of safety (Theorem~\ref{thm:price}) for polynomial baselines, computed by discretising $G$.}\label{fig:baseline}\end{figure}
+
+\section{An anytime-valid certificate and a safe design}\label{sec:cert}
+
+A monitoring system is looked at repeatedly and stopped when something seems to happen. Guarantees must therefore hold uniformly in time \cite{howard2021,ramdas2023}. The nonlinear fold allows this without linearisation, even with a sensor offset.
+
+\begin{lemma}\label{lem:linpar}\Lean\
+Let $Z=X+b$ with $X$ from \eqref{eq:fold} and $b$ an unknown constant. Then $\dd Z=(\theta\cdot f(t,Z)+u)\dd t+\sigma\dd W$ with $f=(1,t,Z,-Z^2)$ and $\theta=(\nu t_c-ab^2,-\nu,2ab,a)$, and the quasi-static squared rate is $q(t)=4a\mu(t)=4\theta_3(\theta_0+\theta_1t)+\theta_2^2$, with components numbered from $0$.
+\end{lemma}
+\begin{proof}Expand.\end{proof}
+
+\begin{theorem}[Certificate]\label{thm:cert}\Lean\
+Let $\theta^*$ be the true parameter, $G_t=\int_0^tff^\top\dd s$, $s_t=\int_0^tf(\dd Z-u\dd s)$, $R\succ0$, $\theta_0$ fixed, $V_t=R+G_t$ and $\hat\theta_t=V_t^{-1}(s_t+R\theta_0)$. For any non-anticipating probe,
+\begin{equation}\label{eq:cs}
+ \mathcal C_t=\Bigl\{\theta:\ \theta^\top G_t\theta-2\theta\cdot s_t+\hat\theta_t^\top V_t\hat\theta_t-\theta_0^\top R\theta_0\le\sigma^2\Bigl(2\ln\tfrac1\alpha+\ln\tfrac{\det V_t}{\det R}\Bigr)\Bigr\}
+\end{equation}
+satisfies $\PP(\exists\,t<\zeta:\theta^*\notin\mathcal C_t)\le\alpha$. Hence it is valid at every stopping time, and for every functional of $\theta$, in particular $q(\cdot)$.
+\end{theorem}
+\begin{proof}
+Let $\ell_t(\theta)=\exp\bigl(\sigma^{-2}(\theta\cdot s_t-\frac12\theta^\top G_t\theta)\bigr)$. Then $\ell_t(\theta)/\ell_t(\theta^*)=\exp\bigl(\sigma^{-1}\int(\theta-\theta^*)\cdot f\dd W-\frac1{2\sigma^2}\int((\theta-\theta^*)\cdot f)^2\dd s\bigr)$ is a positive local martingale on $[0,\zeta)$, hence a supermartingale starting at one, and so is its mixture over $\theta\sim\mathcal N(\theta_0,\sigma^2R^{-1})$ by Tonelli's theorem. The Gaussian integral equals $\sqrt{\det R/\det V_t}\,\exp\bigl((\hat\theta_t^\top V_t\hat\theta_t-\theta_0^\top R\theta_0)/(2\sigma^2)\bigr)/\ell_t(\theta^*)$. Apply Ville's inequality \cite{ville1939}.
+\end{proof}
+
+The method of mixtures is standard \cite{delapena2004,abbasi2011}; the observation is that the fold is linear in its parameters. The theorem holds verbatim for the recursion $Z_{n+1}=Z_n+(\theta\cdot f_n+u_n)\Delta t+\sigma\sqrt{\Delta t}\,\chi_n$ with standard normal $\chi_n$, which is what we simulate. The range of the quadratic $q(t)$ over the ellipsoid $\mathcal C_t$ is computed through its trust-region dual, whose value at any multiplier is an outer bound, so numerical error cannot invalidate the interval.
+
+\begin{remark}\label{rem:join}
+$\mathcal C_t$ certifies $q$ \emph{up to the present}. Extending it to the future needs an assumption on the forcing: with an exactly linear ramp it yields an interval for $t_c$, and in $\mathcal Q(M)$ with $m\ge\frac12$ Theorem~\ref{thm:fifty} forbids any certificate of collapse, however long the probing. A probe measures resilience; it does not reveal the future of the forcing.
+\end{remark}
+
+\subsection*{Algorithm \alg}
+The design problem for the nonlinear fold is to choose $u\ge0$ so as to estimate $q(T)$. The algorithm recomputes the plan at the start of each block.
+\begin{enumerate}[label=\arabic*.]
+\item \emph{Pilot.} In the first half block apply a constant probe at the average power $\sqrt{E/T}$.
+\item \emph{Estimate.} At the start of each later block compute $\hat\theta$, $V$ and the unspent energy \emph{of this path}.
+\item \emph{Predict.} Integrate the noiseless model under $\hat\theta$ to obtain the reference path, its restoring rate and the response kernel $K$; a candidate $u$ shifts the path by $\varpi=Ku$ and the features to $f(t,\bar z+\varpi)$.
+\item \emph{Optimise.} Minimise $g^\top(V+M(u))^{-1}g$, $g=\nabla_\theta q(T)$, over $0\le u\le U$, $\int u^2\le$ unspent energy, alternating the dual vector $(V+M(u))^{-1}g$ with a damped ascent step in $u$, from three starting shapes; keep the best plan.
+\item \emph{Apply} the first block of the plan. Update \eqref{eq:cs} continuously; return to step 2.
+\end{enumerate}
+Safety (Theorem~\ref{thm:safe}) and validity (Theorem~\ref{thm:cert}) hold whatever the quality of $\hat\theta$ or of the optimiser, since the probe is nonnegative and non-anticipating. The optimality of the plan is only heuristic: the problem is not convex and we claim no regret bound.
+
+\section{Numerical experiments}\label{sec:exp}
+
+\subsection{Protocol}
+Hypotheses, acceptance criteria, seeds, code and analysis were frozen by SHA-256 hashes in a commit that precedes the data. The hypotheses were formulated after a small development run with different seeds, so the study confirms that effects replicate; it is not a blind prediction. All \HypTotal\ criteria are reported in Table~\ref{tab:hyp}, including one (N4) that speaks against our design. All data are synthetic: the sea-surface temperature records could not be accessed from the computing environment. No result below is a prediction about the real Atlantic circulation, a patient or a grid.
+
+\begin{table}[t]\centering\small
+\caption{Frozen hypotheses and outcomes ($\HypHold$ of $\HypTotal$ hold). C2: error sums of the optimal test against the lower bound.}\label{tab:hyp}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xll@{}}\toprule & Hypothesis & Outcome & \\ \midrule
+\tabinput{tab_hyp.tex}\bottomrule\end{tabularx}\end{table}
+
+\subsection{A climate-scaled box model}
+We simulate the Stommel--Cessi box model $\dot y=\mathsf p(t)-y\bigl(1+\CesMu(1-y)^2\bigr)$ with additive noise \cite{stommel1961,cessi1994}, with time scale and noise chosen to reproduce the parameters that the preprint version of \cite{ditlevsen2023} reports for its index (ramp from \CesT\ lasting \CesTau\ years, product $a\nu\cdot\CesTau=\CesAL$ in inverse years squared). The present is \CesNow, hence $H=\ClimH$ years, $k=\ClimK$ per year, $\varepsilon=\ClimEps$ and $\kappa_TH\approx\ClimN$. We do not use the interval of the published article, which predates its correction \cite{ditlevsen2025}.
+
+\emph{What the ramp assumption hides.} A parametric fit of the fold with linear ramp, with a pointwise $95\%$ band for the zero of $q$, covers the true date in \ClimCover\% of \ClimPaths\ surviving paths (\ClimEsc\ paths tipped before the present). It asserts a finite latest date in \ClimBounded\% of them; its median length is \ClimLen\ years. The same data would have arisen, with the same probability, had the forcing levelled off after \CesNow\ with a rate change of $m=\frac12$, in which case there is no date at all (Theorem~\ref{thm:fifty}). Table~\ref{tab:climate} gives the length that no honest method can beat, even with infinite data.
+
+\begin{table}[t]\centering\small
+\caption{Climate-scaled example, $H=\ClimH$ years. Attainable collapse times and minimal expected length of an honest $95\%$ interval when the ramp rate may change by a fraction $m$ over $H$.}\label{tab:climate}
+\begin{tabular}{@{}cccccc@{}}\toprule $m$ & $H_-/H$ & $H_+/H$ & $H_-$ (years) & $H_+$ (years) & minimal length (years)\\ \midrule
+\tabinput{tab_climate.tex}\bottomrule\end{tabular}\end{table}
+
+\emph{Indistinguishability.} We ran the \emph{optimal} test, which knows both curves, between the collapsing ramp and the plateaus of Table~\ref{tab:plateau} with $\ClimN$ memory times. For $m=\frac1{10},\frac15,\frac3{10}$ the two error probabilities sum to \LRTen, \LRTwenty\ and \LRThirty; a value of one is a coin toss. The bounds $1-\sqrt{\KL/2}$ from Pinsker's inequality are \LRbTen, \LRbTwenty\ and \LRbThirty.
+
+\emph{Variance at the fold.} In units of $\sigma^2/k$ the simulated variance differs from the Airy value \AiryCan\ by at most \AiryDev\% for $\varepsilon=\frac1{10},\frac15,\frac25$, and from the surrogate value \SurCan\ by at least \SurDev\%.
+
+By Theorem~\ref{thm:ceiling}(c), fluctuations alone cannot date the fold with relative error below one once fewer than $z^*/k\approx\ClimSkill$ years remain, even with a perfectly linear ramp of known $a$ and $\nu$.
+
+\subsection{Probing in three models}
+\emph{Testbeds.} (1) Normal form \eqref{eq:fold} with $a=1$, $\nu=\NfNu$, $t_c=\NfTc$, $\sigma=\NfSig$ and sensor offset \NfB, observed up to $T=\NfT$. (2) An excitatory--inhibitory neural mass of Wilson--Cowan type \cite{wilson1972}, with couplings $(\WcEE,\WcEI,\WcIE,\WcII)$ and thresholds $(\WcTe,\WcTi)$, whose low-activity state disappears in a saddle-node as the drive grows; the probe is a hyperpolarising input. Its nonlinearity is not quadratic, so estimator, design and certificate are misspecified on purpose. (3) A single load on a line, $\dot V=\bigl[(V-V^2)/\VoX-Q(t)\bigr]/\VoTau+u$, with $Q$ growing from \VoQ\ at rate \VoQd\ and $u$ a temporary reactive support; it is exactly of the form \eqref{eq:fold}. These are models, not evidence about patients or grids.
+
+\emph{Policies}, at equal energy budget: passive; periodic one-sided pulses with duty cycle one tenth, in the spirit of \cite{carvalho2021}; the same pulses with alternating sign (``symmetric''); the same pulses towards the fold (``ad hoc''); and \alg. There are \Cells\ cells (model $\times$ energy) with \PathsCell\ paths per policy and common noise.
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Median relative error of $\hat\kappa(T)$ among surviving paths, number of escapes before $T$ out of \PathsCell\ (no escape under the passive and periodic policies), and mean lead time of the pointwise alarm (zero if there is none).}\label{tab:probe}
+\begin{tabular}{@{}lrccccccccccc@{}}\toprule
+&& \multicolumn{5}{c}{error of $\hat\kappa(T)$} & \multicolumn{3}{c}{escapes} & \multicolumn{2}{c}{lead time}\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-10}\cmidrule(l){11-12}
+Model & $E$ & passive & periodic & safe & symm. & ad hoc & safe & symm. & ad hoc & passive & safe\\ \midrule
+\tabinput{tab_probe.tex}\bottomrule\end{tabular}\end{table}
+
+\emph{Outcome} (Table~\ref{tab:probe}, Figure~\ref{fig:probes}). The safe design has a smaller error than periodic safe pulses in all \Cells\ cells, by \RedMin\% to \RedMax\% (median \RedMed\%), and warns at least as early as passive observation. It is \emph{not} the most informative policy. At high energy, symmetric probing has an error smaller by a factor \RatNF\ (normal form) and \RatVolt\ (grid). In the normal form at the highest energy that information is bought with \SymMax\ escapes out of \PathsCell, and probing towards the fold tips every path; but one energy level lower, symmetric probing had the same advantage and no escape was observed. In the neural and grid models no policy caused an escape at the energies tested. What the one-sided design buys is a guarantee that needs no knowledge of the margin, not always a visible reduction of risk. This is the nonlinear part of the price of safety, beyond the factors of Theorem~\ref{thm:price}: safe displacement stiffens the system and saturates.
+
+The confidence sequence was never violated in the well-specified models, against an allowance of $5\%$. It is conservative: at the highest energy in the normal form the certified alarm goes off in \CertSafe\% of paths under the safe design and in \CertSym\% under symmetric probing. In the neural mass the estimate of the tipping \emph{date} is poor for every policy (median error \WcTc\ time units under the safe design and \WcTcPass\ under passive observation at the highest energy). This illustrates Remark~\ref{rem:join}: probing informs about present resilience, and a wrong model turns it into a wrong date.
+
+\emph{A supplement that was not pre-registered.} No passive path escaped in the frozen study, so hypothesis N2 held trivially. We therefore repeated the comparison at higher noise with \SupN\ paths. In the normal form \SupPass\ passive paths escaped, \SupPer\ under periodic safe pulses, \SupSafe\ under the safe design, \SupSym\ under symmetric and \SupAd\ under ad hoc probing. As Theorem~\ref{thm:safe} requires, no safely probed path escaped earlier than its passive twin driven by the same noise.
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{probes.pdf}
+\caption{Normal form. (a) Equal-energy probes: periodic pulses, and the plan that \alg\ computes if given the true parameters. The early burst separates curvature from offset; the later wave measures $\kappa(T)$. (b) Error of $\hat\kappa(T)$ among survivors; at the highest energy no path survives probing towards the fold. (c) Escapes before $T$; the passive, periodic and safe curves coincide at zero.}\label{fig:probes}\end{figure}
+
+\subsection{Unmasking}
+May's grazing model $\dot x=x(1-x/\MayK)-c(t)x^2/(1+x^2)$ \cite{may1977}, with $\sigma=\MaySig$ and grazing pressure rising from \MayLo\ to \MayHi\ of its fold value in \MayT\ time units, loses resilience from $\kappa=\MaskKo$ to \MaskKT. Its twin is the mask of Theorem~\ref{thm:mask}(a) with constant $\lambda=\MaskLam$ and the same variance path; the ratio of final variances in simulation is \MaskRatio, while the variance itself grows \MaskGrowth-fold. Alarms are calibrated to a false-positive rate of $5\%$ on a stationary system. The rising-variance alarm sounds in \MaskVarMay\% of the dying systems and in \MaskVarTwin\% of the healthy twins (AUC \MaskVarAUC). Autocorrelation does slightly better, as Theorem~\ref{thm:mask}(b) predicts (AUC \MaskAcAUC\ for its trend, \MaskAcLast\ for its final value).
+
+The likelihood ratio of the Kalman--Bucy innovations reaches AUC \MaskPass\ without probing (divergence \MaskPassKL, error sum \MaskPassErr), and AUC \MaskAct\ with safe on/off probes of amplitude $\sigma$ (divergence \MaskActKL, error sum \MaskActErr). This detector knows both models. The figures measure the information available, not the performance of a blind detector.
+
+\subsection{The free baseline}
+We tested $\kappa_1=1$ against $\kappa_2=\frac35$ with $\sigma=1$, $T=10$ and the least favourable baseline of Theorem~\ref{thm:tv}. Deterministic on/off pulses leave the error sum at \BaseDet\ for amplitudes $0$, $3$ and $6$. Randomising the same blocks lowers it to \BaseRndMid\ and \BaseRnd, with divergence rising from \BaseKLdet\ to \BaseKLrnd\ (Figure~\ref{fig:baseline}a). In a preliminary run, random signs reached a divergence of \RndSignKL\ at the highest amplitude: again the unsafe option is the more informative one.
+
+\section{Discussion}\label{sec:disc}
+
+\emph{Can a noisy trajectory predict a tipping point?} It can estimate the present resilience, with a precision set by the number of memory times observed. It can predict the date only to the extent that the future of the forcing is assumed. The number $m$ makes the assumption explicit, and we suggest reporting it: a statement such as ``collapse between two dates'' should be accompanied by the largest $m$ for which it remains true. At $m=\frac12$ no such statement is possible, for any estimator and any amount of data.
+
+\emph{Is the fifty-percent rule too pessimistic?} It concerns a class. If physical knowledge excludes changes of the ramp rate of this size, for instance because the forcing is itself measured, then $m$ is small and the obstruction disappears. The rule tells the modeller where the information must come from. It is not a statement that tipping is unlikely; it cuts equally against forecasts of safety.
+
+\emph{When does probing help?} It helps in measuring $\kappa(T)$ and in breaking non-normal masks. It does not date the fold, except through longer survival. It does not survive ignorance of the \emph{orientation} of the fold: the information gained in linear response is the same for $u$ and $-u$, but the guarantee of Theorem~\ref{thm:safe} is void, and a probe on the wrong side hastens tipping. Orientation must come from prior knowledge of the mechanism. It fails if the baseline is arbitrary and the probe is not randomised. And within the safe side, it is less informative than riskier alternatives. Whether a given increase in information justifies a given risk is not a mathematical question; our theorems only remove the need to ask it for one class of probes.
+
+\emph{Limitations.} (1) The box, neural and grid models are caricatures. The ocean cannot be probed at will, and the relevance of Section~\ref{sec:probe} there is conceptual; for epilepsy, the model ignores the effects of stimulation on anything but the drive. (2) Theorems~\ref{thm:plateau} and \ref{thm:ceiling} concern fluctuations, to leading order in the noise; Theorems~\ref{thm:free}--\ref{thm:price} concern linear response. (3) Known, constant and white noise is assumed. With continuous observation $\sigma$ is identified by the quadratic variation; with sparse sampling it is not, and Theorem~\ref{thm:mask}(c) shows that this matters. Coloured noise \cite{morr2024} and measurement error are not treated. (4) The lower bound of Theorem~\ref{thm:plateau}(b) controls a divergence between given pairs, not the risk of a composite test. Constructing a test that attains the exponent uniformly is open. (5) The certificate is conservative and assumes a constant sensor offset. (6) The mask twin is constructed; how often nature provides such masks is an empirical question.
+
+\emph{Open problems.} Minimax tests for ramp against plateau with matching constants; the exact price of safety for the nonlinear fold; optimal feedback probes under \eqref{eq:tv}, where the state variance itself becomes the design variable; and masks with coloured noise.
+
+\section*{Data and code availability}
+All code, the frozen protocol, raw results, ball-arithmetic certificates and the Lean development are in the accompanying repository. Every number in the text, tables and figures is generated from the result files, and a script checks the correspondence.
+
+\appendix
+\section{The fourth Airy moment}\label{app:ln3}
+\begin{proof}[Proof of Proposition~\ref{prop:ln3}]
+For $c>0$, $\Ai(x)=\frac1{2\pi i}\int_{\Re s=c}e^{s^3/3-xs}\dd s$ converges absolutely. By Fubini, with $S=\sum_{i=1}^4s_i$, $\int_0^\infty\Ai^4=(2\pi i)^{-4}\int e^{\sum s_i^3/3}S^{-1}\dd^4s$. Put $p=s_1+s_2-\frac S2$, $q=s_1+s_3-\frac S2$, $w=s_1+s_4-\frac S2$, which are purely imaginary. Then
+\[\sum s_i^3=\tfrac{S^3}{16}+\tfrac{3S}4(p^2+q^2+w^2)+3pqw,\qquad\Bigl|\frac{\partial(S,p,q,w)}{\partial s}\Bigr|=2 .\]
+With $p=ix$, $q=iy$, $w=i\upsilon$,
+\[\int_0^\infty\Ai^4=\frac1{2(2\pi)^4i}\int_{\Re S=4c}e^{S^3/48}\,\frac{\mathcal I(S)}S\dd S,\qquad\mathcal I(S)=\iiint e^{-\frac S4(x^2+y^2+\upsilon^2)-ixy\upsilon}\dd x\dd y\dd\upsilon .\]
+Integrate over $\upsilon$ and $y$, which are Gaussian for $\Re S>0$, and use $\int_0^\infty e^{-\beta\rho^2}(S^2+\rho^2)^{-1/2}\dd\rho=\frac12e^{\beta S^2/2}K_0(\beta S^2/2)$ with $\rho=2x$, $\beta=S/16$. This gives $\mathcal I(S)=2\pi e^{S^3/32}K_0(S^3/32)$, first for $S>0$ and then for $\Re S>0$ by analytic continuation, with $K_0$ on the Riemann surface of the logarithm. With $\varsigma=S^3/32$, $\dd S/S=\dd\varsigma/(3\varsigma)$,
+\[\int_0^\infty\Ai^4=\frac1{16\pi^3}\cdot\frac1{3i}\int e^{5\varsigma/3}K_0(\varsigma)\frac{\dd\varsigma}\varsigma .\]
+For $|\arg\varsigma|<\frac{3\pi}2$ the integrand is $O(|\varsigma|^{-3/2}e^{\frac23\Re\varsigma})$ at infinity, so the contour may be deformed to the rays $\arg\varsigma=\pm\pi$ joined by an arc of radius $\rho$. Since $K_0(ye^{i\pi})-K_0(ye^{-i\pi})=-2\pi iI_0(y)$ and $K_0(\varsigma)=-\ln(\varsigma/2)-\gamma_E+o(1)$, rays and arc contribute
+\[-\frac{2\pi}3\Bigl[\int_\rho^\infty e^{-5y/3}I_0(y)\frac{\dd y}y+\ln\frac\rho2+\gamma_E\Bigr]+o(1).\]
+Finally $\int_\rho^\infty e^{-\beta y}I_0(y)\frac{\dd y}y=-\ln\rho-\gamma_E-\ln\frac{\beta+\sqrt{\beta^2-1}}2+o(1)$ for $\beta>1$: the derivative in $\beta$ is $-(\beta^2-1)^{-1/2}$ and the constant follows from $\beta\to\infty$. For $\beta=\frac53$, $\beta+\sqrt{\beta^2-1}=3$ and the bracket equals $-\ln3$. The integral is $\frac1{16\pi^3}\cdot\frac{2\pi}3\ln3$.
+\end{proof}
+
+\section{Certified constants}\label{app:arb}
+Constants followed by dots are truncated from ball-arithmetic enclosures computed with Arb \cite{johansson2017}; the enclosures are in the repository.
+
+\emph{$J(0)$ and $z^*$.} By step (6) in the proof of Theorem~\ref{thm:ceiling}, the integrand $\Psi=4\xib'^2V$ is convex and decreasing, so on each cell the midpoint rule is a lower and the trapezoidal rule an upper bound. $V$ is evaluated from \eqref{eq:V} with a rigorous integration of $\Ai^4$, and the tail beyond the last node is enclosed by Theorem~\ref{thm:ceiling}(b). The two certified signs of $z^2J(z)-1$ at the ends of the stated interval, with the monotonicity shown there, isolate $z^*$.
+
+\emph{Table~\ref{tab:plateau}.} For rational $(m,e,\tau_1)$ the remaining switching times solve a quadratic equation. The constraints of Lemma~\ref{lem:adm} are checked in ball arithmetic, and $\int(\sqrt{x+d}-\sqrt x)^2/(4\sqrt x)\dd\tau$ is integrated rigorously on each piece. The required $\kappa_TH$ is $\ln5/\widehat\Phi(m)$, rounded down.
+
+\emph{$V(0)$.} A direct rigorous quadrature of $\Ai^4$ agrees with $\ln3/(24\pi^2)$ within its error radius, an independent check of Appendix~\ref{app:ln3}.
+
+\section{Lean formalisation}\label{app:lean}
+The development uses Lean~4 \cite{lean2021} and Mathlib \cite{mathlib2020}. It contains \LeanN\ theorems, no \texttt{sorry} and no additional axioms: \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Mathlib has no It\^o integral in the version used, so everything that depends on continuous-time stochastic calculus is proved on paper only. Table~\ref{tab:lean} states what the mark \Lean\ covers; nothing else is claimed to be formalised.
+
+\begin{table}[ht]\centering\footnotesize
+\caption{Scope of the formalisation.}\label{tab:lean}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+Result & Lean theorems & Scope\\ \midrule
+Thm.~\ref{thm:fifty} & \texttt{fifty\_percent\_rule}, \texttt{slope\_sq\_le\_of\_plateau}, \texttt{collapse\_of\_lt\_half} & (a) for $q_{\min}=0$ and (c) in abstract form (two futures, one law); not (b), (d)\\
+Cor.~\ref{cor:lin} & \texttt{llr\_sigma\_invariant} & cancellation of $\sigma$ in discrete time, path by path\\
+Thm.~\ref{thm:plateau} & \texttt{sq\_sqrt\_sub\_le} & only the elementary inequality in (a)\\
+Prop.~\ref{prop:sur} & \texttt{surrogate\_ceiling} & value of $w(0)$\\
+Prop.~\ref{prop:qs} & \texttt{qs\_information}, \texttt{schur\_closed\_form} & $I_{tt}$ as an integral; algebra of the Schur complement\\
+Thm.~\ref{thm:mask} & \texttt{mask\_variance\_identity}, \texttt{mask\_autocovariance\_lt}, \texttt{lag\_match\_exists}, \texttt{maskRate\_eq\_moments}, \texttt{maskRate\_lower}, \texttt{maskRate\_quartic} & (a) identity; (b) for distinct eigenvalues; (c) sufficiency; (d), (e) algebra from the moments. Not the innovation theorem, the infimum or (f)\\
+Thm.~\ref{thm:safe} & \texttt{state\_mono}, \texttt{escape\_probability\_le}, \texttt{linear\_comparison}, \texttt{fold\_comparison}, \texttt{euler\_monotoneOn}, \texttt{euler\_not\_monotone}, \texttt{barrier\_mono} & discrete time with adaptive probes and escape probabilities; continuous-time comparison for the fold; the Euler caveat\\
+Thm.~\ref{thm:free} & \texttt{probeInfo\_abs\_loewner} & finite-dimensional discretisation\\
+Thm.~\ref{thm:tv} & \texttt{baseline\_cost}, \texttt{total\_variance\_law}, \texttt{deterministic\_probe\_absorbed}, \texttt{randomised\_probe\_gain}, \texttt{twin\_control} & pointwise-in-time identities behind (a)--(c), (e); not (d)\\
+Thm.~\ref{thm:price} & \texttt{price\_energy}, \texttt{price\_amplitude}, \texttt{price\_sharp} & finite-dimensional, with sharpness\\
+Lem.~\ref{lem:linpar}, Thm.~\ref{thm:cert} & \texttt{fold\_linear\_in\_parameters}, \texttt{ville}, \texttt{lr\_martingale}, \texttt{anytime\_certificate} & discrete time, adaptive probes, finite mixtures; not the Gaussian closed form\\
+\bottomrule\end{tabularx}\end{table}
+
+\section{Simulation details}\label{app:sim}
+Diffusions are integrated by the Euler--Maruyama scheme with steps small enough for the one-step map to be monotone in the region visited before escape. The confirmatory base seed is \Seed. The nominal alarm sounds when the upper $95\%$ pointwise limit for $\kappa$ falls below three quarters of its initial value; the certified alarm when the upper limit of \eqref{eq:cs} at level $\alpha=5\%$ falls below the initial value. Pulses have period one and width one tenth; \alg\ replans every time unit on a grid of sixty points. The noise level is $\sigma=\WcSig$ in the neural mass and \VoSig\ in the grid model, observed up to $T=\VoT$ in the latter. For the mask experiment the trend statistics are Kendall's coefficients of the variance and lag-one autocorrelation in moving windows of half the record, computed on \MaskN\ paths per system, and the on/off probe has period twenty.
+
+During development several claims failed and were replaced; the repository keeps the list. Three are instructive. The surrogate constant was first taken for the ceiling of the true fold. We had believed that no probe helps with a free baseline, which is false for randomised ones. And a first algorithm for the range of $q$ over \eqref{eq:cs} gave an inner instead of an outer approximation, violating its nominal level until it was replaced by the dual bound.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

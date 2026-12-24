@@ -30,3 +30,5 @@ Afirmaciones del prompt (o nuestras) que no sobrevivieron, con el motivo y lo qu
   Ahora se usa la cota dual (S-lema), exterior para todo multiplicador, con prueba de regresión. Las anchuras de `exp1e` anteriores eran optimistas.
 - **K17**. El factor 2 del precio de la seguridad (4D) es un resultado **lineal**. En el pliegue no lineal y con pulsos grandes, el sondeo seguro empuja hacia una
   zona más rígida y satura, mientras que el que empuja hacia el pliegue gana información: el cociente supera 2. Se preregistra como N4.
+- **K18** (nuestra, detectada al cerrar la Fase 5). El borrador llamaba «mejor máscara» a la de η = (λ−κ)+ϱ. Solo minimiza la tasa asintóticamente (κ → λ): en κ = 0.3λ
+  la tasa es 0.0406 y el mínimo numérico 0.0386. El teorema era correcto; se corrigieron la figura y el texto.

@@ -196,7 +196,7 @@ exactamente **ν²E[T∧ζ]/σ²** (T medido desde el inicio). El sondeo no apar
 Máscara: Z' = −λ₁Z+γW+σẆ₁, W' = −λ₂W+sẆ₂, con λ₁, λ₂ > 0; solo se observa Z. Su densidad espectral es
 σ²(ω²+η²)/((ω²+λ₁²)(ω²+λ₂²)), η² = λ₂²+γ²s²/σ² ≥ λ₂². Resiliencia de la máscara: min(λ₁,λ₂).
 
-### 3A. Máscara exacta de varianza `[DEM]`
+### 3A. Máscara exacta de varianza `[DEM][LEAN: identidad]`
 
 Sea κ ∈ C[0,T], κ(t) < λ, y v la varianza del OU con tasa κ, v(0) = σ²/(2κ(0)), κ(0) > 0. Con λ₁ = λ₂ = λ, s = 1 y
 γ(t) = (λ−κ)v/√P, donde P' = −4λP+(λ−κ)v/λ, P(0) = (λ−κ(0))v(0)/(4λ²), se tiene E Z(t)² = v(t) para todo t, con los **autovalores
@@ -208,7 +208,7 @@ covarianza inicial es admisible: P(0) ≤ v(0)/(2λ) ⟺ λ−κ(0) ≤ 2λ. ∎
 La varianza (en todo instante, no solo asintóticamente) no distingue pérdida de resiliencia de un sistema resiliente no normal. Que la no
 normalidad puede fingir una bifurcación es `[CONOCIDO]` (Troude, Lera, Wu y Sornette 2026); lo nuestro es la igualdad exacta y la tasa.
 
-### 3B. Obstrucción a igualar también la autocorrelación `[DEM]`
+### 3B. Obstrucción a igualar también la autocorrelación `[DEM][LEAN: (i) polos distintos; (ii) suficiencia]`
 
 (i) Si OU(κ) y una máscara estacionaria con el mismo σ y polos λ₁, λ₂ > κ tienen la misma varianza, entonces ρ_máscara(Δ) < e^{−κΔ} para **todo** Δ > 0.
 (ii) Si solo hay muestras a paso Δ y σ es libre, dentro de la familia λ₁ = λ₂ = λ se pueden igualar varianza y lag-1 ⟺ **e^{−κΔ} < e^{−λΔ}(1+λΔ)**.
@@ -311,7 +311,7 @@ ortonormales de soporte disjunto. (ii) u = u₁−u₂, u₁ = (U+u)/2, u₂ = (
 **Lema 5.0 (linealidad exacta).** Sea Z = X+b, con b sesgo constante desconocido y X el pliegue con rampa lineal. Entonces
 dZ = (θ·f(t,Z)+u)dt+σdW, f = (1, t, Z, −Z²), θ = (νt_c−ab², −ν, 2ab, a), y q(t) = 4aμ(t) = 4θ₃(θ₀+θ₁t)+θ₂². *Dem.* Expandir. ∎
 
-**Teorema 5** `[DEM][LEAN: tiempo discreto]`. Sean θ* el parámetro verdadero, G_t = ∫₀^tffᵀ, s_t = ∫₀^tf(dZ−u ds), R ≻ 0, θ₀ fijo, V = R+G,
+**Teorema 5** `[DEM][LEAN: tiempo discreto, mezcla finita]`. Sean θ* el parámetro verdadero, G_t = ∫₀^tffᵀ, s_t = ∫₀^tf(dZ−u ds), R ≻ 0, θ₀ fijo, V = R+G,
 θ̂ = V^{−1}(s+Rθ₀). Para cualquier u no anticipativo,
 
   C_t = {θ : θᵀG_tθ−2θ·s_t+θ̂ᵀVθ̂−θ₀ᵀRθ₀ ≤ σ²(2ln(1/α)+ln(det V/det R))}

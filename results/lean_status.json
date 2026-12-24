@@ -1,0 +1,8 @@
+{
+ "theorems": 34,
+ "axioms": [
+  "Classical.choice",
+  "Quot.sound",
+  "propext"
+ ]
+}

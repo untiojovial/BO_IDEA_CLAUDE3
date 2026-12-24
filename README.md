@@ -12,7 +12,8 @@
 3. **Máscaras.** Un sistema resiliente no normal puede copiar exactamente la varianza de uno que pierde resiliencia, pero no también su autocorrelación.
 4. **Sondeo seguro.** Empujar en contra del pliegue nunca adelanta el vuelco. Con línea base desconocida solo informa si se aleatoriza.
 
-Todos los datos son sintéticos. Nada de esto predice la AMOC real ni es evidencia clínica.
+La campaña confirmatoria es sintética. Hay además un análisis **exploratorio** del índice SST real ([`docs/REAL_DATA_RESULTS.md`](docs/REAL_DATA_RESULTS.md)).
+Nada de esto predice la AMOC real ni es evidencia clínica.
 
 ## Reproducir
 
@@ -22,6 +23,8 @@ uv run python experiments/phase3/certify.py              # constantes con Arb (�
 uv run python experiments/phase4/freeze.py check         # protocolo congelado
 for p in nf wc volt climate masks baseline; do uv run python experiments/phase4/confirmatory.py $p; done   # ≈2 min
 uv run python experiments/phase4/analyse.py && uv run python experiments/phase4/report.py
+# opcional, con los campos SST descargados aparte (no se redistribuyen):
+uv run --with netCDF4 python experiments/phase5/real_index.py <dir> && uv run python experiments/phase5/report.py
 uv run python paper/make_macros.py && uv run python paper/make_figures.py
 (cd paper && latexmk -pdf main.tex) && uv run python paper/check_numbers.py
 uv run pytest -q
@@ -30,6 +33,6 @@ uv run pytest -q
 
 ## Estructura
 
-`src/tippingoed` biblioteca · `experiments/phase1–4` falsación, comprobaciones, certificados y campaña · `results` salidas JSON · `lean` formalización · `paper` manuscrito · `docs` auditorías.
+`src/tippingoed` biblioteca · `experiments/phase1–5` falsación, comprobaciones, certificados, campaña y datos reales · `results` salidas JSON · `lean` formalización · `paper` manuscrito · `docs` auditorías.
 
 Licencia: por elegir por el autor (ver `LICENSE`).

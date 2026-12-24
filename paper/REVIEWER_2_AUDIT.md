@@ -44,7 +44,8 @@ hacerlo **antes** de enviar: un factor 2 para entradas no negativas podría exis
 | Objeción | Respuesta | Estado |
 |---|---|---|
 | «AMOC no es un pliegue con ruido blanco aditivo» | Caja de Stommel–Cessi calibrada; «climate-scaled», nunca predicción. El límite del 50 % no depende del modelo; los números sí | Aceptada |
-| «No hay datos reales» | Cierto: los servidores no eran accesibles. Dicho en el resumen y en 8.1 | **Abierta** (acción del autor) |
+| «No hay datos reales» | La campaña congelada es sintética. La sección 8.3 añade un análisis exploratorio con HadISST1 y ERSSTv5, con las elecciones escritas antes de abrir los datos | Atendida en parte: caja en vez de polígono, y es un indicador indirecto |
+| «En vuestro propio ajuste el horizonte sale casi nulo: ¿anunciáis un colapso?» | No. Es la extrapolación que el artículo critica: al añadir los meses posteriores a 2020 la fecha se retrasa 16 y 12 años, los intervalos llegan a siglos, y κ_T·H es menor de lo que haría falta para descartar una meseta | Resuelta; vigilar cómo se cita |
 | «Nadie puede sondear el Atlántico» | Sección 9, limitación 1: relevancia conceptual | Aceptada |
 | «Una masa neuronal no es epilepsia» | Modelo mal especificado a propósito; se muestra que ahí la fecha estimada es mala | Aceptada |
 | «El detector de Kalman–Bucy conoce la respuesta» | Dicho: mide información disponible, no rendimiento ciego | Aceptada |
@@ -62,5 +63,5 @@ hacerlo **antes** de enviar: un factor 2 para entradas no negativas podría exis
 ## Dictamen
 
 Sin errores conocidos en los enunciados tal como están escritos. Debilidades principales ante una revista de primer nivel: (1) falta un test minimax que
-alcance el Teorema 7; (2) los Teoremas 10 y 16–18 son de primer orden; (3) no hay datos reales. Encaje razonable: SIADS o SIAM/ASA JUQ.
+alcance el Teorema 7; (2) los Teoremas 10 y 16–18 son de primer orden; (3) los datos reales son solo exploratorios. Encaje razonable: SIADS o SIAM/ASA JUQ.
 CPAM o Ann. Appl. Probab. exigirían probablemente resolver (1) o (2).

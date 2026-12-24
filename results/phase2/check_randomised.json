@@ -1,0 +1,104 @@
+{
+ "k1": 1.0,
+ "k2": 0.6,
+ "T": 10.0,
+ "n": 20000,
+ "rows": [
+  {
+   "policy": "deterministic",
+   "A": 0.0,
+   "KL_mc": 0.3904544577631742,
+   "se": 0.005192898833173745,
+   "KL_formula": 0.4019064304710098,
+   "sum_of_errors": 0.6431
+  },
+  {
+   "policy": "deterministic",
+   "A": 2.0,
+   "KL_mc": 0.3904544577631742,
+   "se": 0.005192898833173745,
+   "KL_formula": 0.4019064304710098,
+   "sum_of_errors": 0.6431
+  },
+  {
+   "policy": "deterministic",
+   "A": 6.0,
+   "KL_mc": 0.3904544577631742,
+   "se": 0.005192898833173745,
+   "KL_formula": 0.4019064304710098,
+   "sum_of_errors": 0.6431
+  },
+  {
+   "policy": "on/off randomised (safe)",
+   "A": 0.0,
+   "KL_mc": 0.3904544577631742,
+   "se": 0.005192898833173745,
+   "KL_formula": 0.4019064304710098,
+   "sum_of_errors": 0.6431
+  },
+  {
+   "policy": "on/off randomised (safe)",
+   "A": 2.0,
+   "KL_mc": 0.6660268027136067,
+   "se": 0.006679014619100996,
+   "KL_formula": 0.6801565054612739,
+   "sum_of_errors": 0.5323
+  },
+  {
+   "policy": "on/off randomised (safe)",
+   "A": 6.0,
+   "KL_mc": 2.8769786068781245,
+   "se": 0.014764217090422851,
+   "KL_formula": 2.905452282599386,
+   "sum_of_errors": 0.19785
+  },
+  {
+   "policy": "random sign",
+   "A": 0.0,
+   "KL_mc": 0.3904544577631742,
+   "se": 0.005192898833173745,
+   "KL_formula": 0.4019064304710098,
+   "sum_of_errors": 0.6431
+  },
+  {
+   "policy": "random sign",
+   "A": 2.0,
+   "KL_mc": 1.4948681857519235,
+   "se": 0.010131958219942117,
+   "KL_formula": 1.5146717895040658,
+   "sum_of_errors": 0.34765
+  },
+  {
+   "policy": "random sign",
+   "A": 6.0,
+   "KL_mc": 10.342924098784033,
+   "se": 0.035318632433117704,
+   "KL_formula": 10.415385016200512,
+   "sum_of_errors": 0.0229
+  },
+  {
+   "policy": "destabilising feedback",
+   "A": 0.0,
+   "KL_mc": 0.3904544577631742,
+   "se": 0.005192898833173745,
+   "KL_formula": 0.4019064304710098,
+   "sum_of_errors": 0.6431
+  },
+  {
+   "policy": "destabilising feedback",
+   "A": 2.0,
+   "KL_mc": 1.6092477360688278,
+   "se": 0.005088630118851124,
+   "KL_formula": 1.6122939928216007,
+   "sum_of_errors": 0.23895
+  },
+  {
+   "policy": "destabilising feedback",
+   "A": 6.0,
+   "KL_mc": 1.6092477360688278,
+   "se": 0.005088630118851124,
+   "KL_formula": 1.6122939928216007,
+   "sum_of_errors": 0.23895
+  }
+ ]
+}

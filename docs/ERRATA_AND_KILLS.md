@@ -18,6 +18,7 @@ Afirmaciones del prompt (o nuestras) que no sobrevivieron, con el motivo y lo qu
 | K12 | Primeras versiones de SAFE-PROBE-OED | v1 repartía energía por bloques con pulsos fijos; v2 tomaba el presupuesto restante como el máximo entre réplicas (gastaba 1.7 de 10); la alternancia quedaba en óptimos locales | Horizonte móvil con ascenso amortiguado |
 | K13 | Seguridad del sondeo unilateral en general | En tridente simétrico y Hopf subcríticos **aumenta** el escape | Teorema restringido a pliegues de orientación conocida |
 | K14 | El interés del sondeo es fechar t_c | Con X calibrada, μ entra en la deriva sin acoplarse a u | El sondeo identifica la **resiliencia** κ(T), no la fecha |
+| K15 | (Nuestra, Fase 1) «Con línea base arbitraria ningún sondeo aporta nada» | Falsa para sondeos aleatorizados o con realimentación: la línea base se fija antes del sorteo y solo absorbe E[X_t] | Ley de la varianza total (4C): KL mínima = (1/2σ²)∫(δκ)²Var(X_t)dt. MC: 0.39 (determinista, cualquier amplitud) frente a 2.88 (encendido/apagado seguro) y 10.3 (signo aleatorio) |
 
 ## Incidencias numéricas
 

@@ -47,7 +47,7 @@ Constantes cerradas: varianza ln3/(24π²Ai(0)⁴) y término constante (2/3)(π
 ≈ (λ₀−κ)⁴/(16λ₀³), frente a (λ₀−κ)²/(4κ) de un cambio de tasa ordinario. Con κ/λ₀ = 0.9 harían falta ≈ 2.3·10⁵ tiempos de relajación.
 
 **T4 — Sondeo seguro.** (i) Con línea base conocida la seguridad es gratis para **todo** criterio monótono. (ii) Con línea
-base arbitraria y una sola trayectoria, ningún sondeo aporta nada. (iii) Entre medias, la seguridad cuesta como mucho un
+base arbitraria y una sola trayectoria, ningún sondeo **determinista** aporta nada (corregido en Fase 2: uno aleatorizado sí, ver K15). (iii) Entre medias, la seguridad cuesta como mucho un
 factor 2 en energía (observado hasta 1.83) y 4 en amplitud (observado hasta 3.99).
 
 **T5 — Certificado.** En el pliegue con forzamiento, sesgo de sensor y curvatura desconocidos la deriva es **exactamente

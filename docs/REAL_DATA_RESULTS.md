@@ -17,6 +17,24 @@ Generado por `experiments/phase5/report.py`. Elecciones fijadas en `PROTOCOL_REA
 | ERSSTv5, -2xGM, 1870-2020, df 5 | 2.6 | 2.0 | 236.7 | 38.6 – ∞ | 479.0 | 49.6 – ∞ | 0.388 |
 | ERSSTv5, -2xGM, 1924-latest, df 5 | 3.4 | 0.8 | 6.6 | <0.1 – 196 | 5.5 | <0.1 – 487 | 0.005 |
 
+Longitud mínima honesta (años) de un intervalo del 95 % si el ritmo de la rampa puede cambiar una fracción m a lo largo de H (Teorema 4), en el H estimado:
+
+| Configuración (solo con caída significativa) | m = 0.1 | m = 0.25 | m = 0.4 | m → 0.5 |
+|---|---|---|---|---|
+| HadISST1, -2xGM, 1924-2020, df 5 | 0.2 | 0.5 | 1.0 | 2.2 |
+| HadISST1, -1xGM, 1924-2020, df 5 | 0.3 | 0.8 | 1.6 | 3.6 |
+| HadISST1, -2xGM, 1924-2020, df 3 | 0.8 | 2.1 | 4.0 | 9.0 |
+| HadISST1, -2xGM, 1924-2020, df 9 | 2.0 | 5.4 | 10.5 | 23.3 |
+| HadISST1, -2xGM, 1870-2020, df 5 | 1.8 | 4.8 | 9.2 | 20.5 |
+| HadISST1, -2xGM, 1924-latest, df 5 | 1.1 | 3.0 | 5.9 | 13.0 |
+| ERSSTv5, -2xGM, 1924-2020, df 5 | <0.1 | <0.1 | <0.1 | <0.1 |
+| ERSSTv5, -1xGM, 1924-2020, df 5 | <0.1 | <0.1 | <0.1 | <0.1 |
+| ERSSTv5, -2xGM, 1924-2020, df 3 | 0.6 | 1.7 | 3.3 | 7.3 |
+| ERSSTv5, -2xGM, 1924-2020, df 9 | 1.0 | 2.7 | 5.3 | 11.8 |
+| ERSSTv5, -2xGM, 1924-latest, df 5 | 0.6 | 1.7 | 3.3 | 7.3 |
+
+Desde m = 0.5 la meseta es posible y ningún intervalo acotado es honesto. Son cotas inferiores que toman H por conocido: la incertidumbre estadística de la tabla anterior se suma.
+
 ## Lectura
 
 - La tasa de recuperación baja de forma significativa en 11 de 12 configuraciones, que comparten datos y no son independientes. En ERSSTv5 desde 1870 no.

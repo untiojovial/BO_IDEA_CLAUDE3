@@ -1,0 +1,26 @@
+# Errata y afirmaciones eliminadas
+
+Afirmaciones del prompt (o nuestras) que no sobrevivieron, con el motivo y lo que las sustituye.
+
+| # | Afirmación original | Motivo | Sustituto |
+|---|---|---|---|
+| K1 | Con c desconocida la información del sustituto puede quedar acotada cuando H→0 | I_cc e I_{ct} son finitas y I_tt ~ (w₀/4)c^{4/3}log(1/H): el Schur diverge igual | Diverge en el sustituto; se acota en el pliegue por otra razón (K3) |
+| K2 | (3/4c)^{2/3}Γ(5/3) es el techo de varianza del pliegue | κ = c√(t_c−t) no es la linealización sobre la solución lenta: esta es 2a·x̄(t) = −2k·Ai'/Ai y no se anula en t_c | (aν)^{-1/3} ln3/(24π²Ai(0)⁴). La integral es de Peters–Le Berre–Pomeau (2012) |
+| K3 | La información de Fisher sobre t_c crece como log(τ_KZ/H) | ∂κ/∂t_c = c/(2√(t_c−t)) es singular solo en el sustituto | k²J_A(z), con J_A(0) = 0.60335 finito |
+| K4 | Horizonte minimax H*(T,M) que mejora con T | Dos futuros con pasado idéntico: KL = 0 | Regla del 50 %, independiente de T, σ y sondeo |
+| K5 | Máscara 2D con la misma varianza **y** la misma lag-1 (misma σ) | ρ_máscara(Δ) < e^{−κΔ} para todo Δ > 0 (sistema de Chebyshev) | Con σ libre y datos muestreados sí es posible, si e^{−κΔ} < e^{−λΔ}(1+λΔ) |
+| K6 | Autofunción óptima vía Krein–Rutman como hallazgo | Que la entrada óptima es autofunción es de Mehra (1974) | \|Ku\| ≤ K\|u\| da M(\|u\|) ⪰ M(u) para todo criterio monótono |
+| K7 | El sondeo «rompe la barrera pasiva» en un factor E/σ² | La barrera O(1) exige línea base desconocida; esa misma línea base absorbe la respuesta media al sondeo | T4: ganancia (1/σ²)‖P⊥(κ̇ m_u)‖². Hace falta gemelo, réplica o separación de escalas |
+| K8 | La información pasiva es O(1) | Solo si la media no es informativa. En el pliegue calibrado con a, ν conocidas es ν²E[τ∧T]/σ² | Identidad con parada (Teorema 2). Ahí el sondeo solo informa sobre t_c **alargando la vida** |
+| K9 | H_Kr ≍ (σ² log(1/σ))^{2/3} siempre | Válido solo en ruido fuerte. En unidades canónicas hace falta ε > √(4π ln2) ≈ 2.95 | z_Kr = [(3ε²/8) ln(ε²/(4π ln 2))]^{2/3}; FP: 19.5 frente a 20.3 (ε=10) |
+| K10 | Intervalo [2025, 2095] de Ditlevsen–Ditlevsen | Hay una Author Correction (2025) que cambia la estimación en 8 años | No se usa; se emplean parámetros del preprint, identificados como tales |
+| K11 | «Esquema discreto exacto» = Euler explícito preserva el orden | El mapa x ↦ x + Δ(μ−ax²) deja de ser monótono para x > 1/(2aΔ) | Flujo de Riccati exacto + ruido, o hipótesis explícita de región |
+| K12 | Primeras versiones de SAFE-PROBE-OED | v1 repartía energía por bloques con pulsos fijos; v2 tomaba el presupuesto restante como el máximo entre réplicas (gastaba 1.7 de 10); la alternancia quedaba en óptimos locales | Horizonte móvil con ascenso amortiguado |
+| K13 | Seguridad del sondeo unilateral en general | En tridente simétrico y Hopf subcríticos **aumenta** el escape | Teorema restringido a pliegues de orientación conocida |
+| K14 | El interés del sondeo es fechar t_c | Con X calibrada, μ entra en la deriva sin acoplarse a u | El sondeo identifica la **resiliencia** κ(T), no la fecha |
+
+## Incidencias numéricas
+
+- `exp1a` se cayó tras 22 min por sobresuscripción de hilos BLAS y cuadratura anidada; ahora usa formas cerradas (≈10 s).
+- Una probabilidad de escape de −0.0024 en Fokker–Planck era oscilación de Crank–Nicolson tras saltos del sondeo; se añadió amortiguación de Rannacher.
+- Φ(m) para m ≤ 1e-4 era inexacta en la primera formulación; se reescaló.

@@ -1,0 +1,15 @@
+{
+ "docs/PROTOCOL_EXPERIMENTS.md": "5009e1dfa2412b6ac7f22974f53b7a6299419b10e2b685fd1e4755794dcb87de",
+ "results/arb_certificates.json": "5fe60c2aa49ba1784b2862875d04b6624addb623799599cc08f2979fb5ee9c31",
+ "uv.lock": "c0647f3accd798ed053b4c6afdba88c182dad4c42928d7b02d08567fae909ff6",
+ "experiments/common.py": "f9977eb5590e46d7ce0cbf324dda13bf59e236b499d57e0311961095f1d79f15",
+ "experiments/phase4/confirmatory.py": "4ad80bb394075a79af259ac53afeb26d34faa997595a6f98c8e864d6eb068784",
+ "experiments/phase4/climate.py": "8b30c8b210ddedd1812c504bc1fa7df669f0a454a423849a198faba5f4dff454",
+ "experiments/phase4/masks.py": "c946cca4353afefd2184cfdbecfb2bd758ddb072e3701f0f3443e714b6d716ab",
+ "experiments/phase4/analyse.py": "91d186aa9dbb3741cf6f0e4ae5620ccafe85fd263d469cf7039ff81800399021",
+ "src/tippingoed/safeprobe.py": "27dd439ea985239afbbe31dca25c1c671dba253567a00003f99f22f8be95fbf9",
+ "src/tippingoed/testbeds.py": "587c14531cbe158973e5b4cd97aedcf85acabde97ebb996b3d08c74fa4a52215",
+ "src/tippingoed/mask.py": "92b41d4204039b9a3f7bb20f6870cdaf409c0cdaee3961a9a5c322c8463659d7",
+ "src/tippingoed/horizon.py": "258b2790d708846fd2facf43f30bdfb9574179367f1cd1f672ff7e229202ef71",
+ "src/tippingoed/explicit.py": "f099694ea872be991d665617bacbceea607f39095a9aaf2416a8a99eacbb5809"
+}

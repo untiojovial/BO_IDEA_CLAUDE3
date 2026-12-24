@@ -25,3 +25,8 @@ Afirmaciones del prompt (o nuestras) que no sobrevivieron, con el motivo y lo qu
 - `exp1a` se cayó tras 22 min por sobresuscripción de hilos BLAS y cuadratura anidada; ahora usa formas cerradas (≈10 s).
 - Una probabilidad de escape de −0.0024 en Fokker–Planck era oscilación de Crank–Nicolson tras saltos del sondeo; se añadió amortiguación de Rannacher.
 - Φ(m) para m ≤ 1e-4 era inexacta en la primera formulación; se reescaló.
+- **K16** (nuestra, detectada en el ensayo de la Fase 4). El intervalo certificado de q(t) se obtenía con una iteración de punto fijo que da una aproximación
+  *interior* al rango sobre el elipsoide: fallaba hasta en el 14 % de las trayectorias con α = 0.05. La región de confianza era correcta; su proyección, no.
+  Ahora se usa la cota dual (S-lema), exterior para todo multiplicador, con prueba de regresión. Las anchuras de `exp1e` anteriores eran optimistas.
+- **K17**. El factor 2 del precio de la seguridad (4D) es un resultado **lineal**. En el pliegue no lineal y con pulsos grandes, el sondeo seguro empuja hacia una
+  zona más rígida y satura, mientras que el que empuja hacia el pliegue gana información: el cociente supera 2. Se preregistra como N4.

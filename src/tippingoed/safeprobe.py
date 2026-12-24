@@ -32,15 +32,17 @@ def ellipsoid(V, s, R, th0, sigma, alpha):
 
 
 def q_interval(c, G, rho2, t, iters=60):
-    """range of q(t) over the ellipsoid by support-function fixed point (both ends)."""
-    Gi = np.linalg.inv(G); out = []
+    """Exact range of the quadratic q(t) over {|th-c|_G^2 <= rho2} by the trust-region dual (S-lemma).  Weak duality makes the
+    returned interval an OUTER bound for any multiplier, so numerical error can only make it slightly wider."""
+    Q = np.zeros(G.shape); Q[..., 0, 3] = Q[..., 3, 0] = 2.; Q[..., 1, 3] = Q[..., 3, 1] = 2. * t; Q[..., 2, 2] = 1.
+    w, E = np.linalg.eigh(G); M = E * np.sqrt(np.maximum(rho2, 0))[..., None, None] / np.sqrt(np.maximum(w, 1e-300))[..., None, :]   # th = c + M y, |y| <= 1
+    B = np.swapaxes(M, -1, -2) @ Q @ M; b = np.einsum("...ji,...jk,...k", M, Q, c); q0 = q_of(c, t); out = []
     for sg in (-1, 1):
-        th = c.copy(); best = q_of(c, t)
+        be, P = np.linalg.eigh(sg * B); bb = np.einsum("...ji,...j", P, b); top = np.maximum(be[..., -1], 0); nb = np.linalg.norm(b, axis=-1)
+        lo = top + 1e-12 * (top + nb + 1e-30); hi = top + nb + 1e-30                      # optimum lies in (top, top+|b|]
         for _ in range(iters):
-            g = dq_of(th, t); d = np.einsum("...ij,...j", Gi, g); nr = np.sqrt(np.maximum(np.einsum("...i,...i", g, d), 1e-300))
-            th = 0.5 * th + 0.5 * (c + sg * d * np.sqrt(rho2)[..., None] / nr[..., None])
-            v = q_of(th, t); best = np.minimum(best, v) if sg < 0 else np.maximum(best, v)
-        out.append(best)
+            mid = (lo + hi) / 2; big = (bb ** 2 / (mid[..., None] - be) ** 2).sum(-1) > 1; lo = np.where(big, mid, lo); hi = np.where(big, hi, mid)
+        out.append(q0 + sg * (hi + (bb ** 2 / np.maximum(hi[..., None] - be, 1e-300)).sum(-1)))
     return out
 
 

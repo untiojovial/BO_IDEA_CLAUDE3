@@ -23,16 +23,20 @@ uv run python experiments/phase3/certify.py              # constantes con Arb (�
 uv run python experiments/phase4/freeze.py check         # protocolo congelado
 for p in nf wc volt climate masks baseline; do uv run python experiments/phase4/confirmatory.py $p; done   # ≈2 min
 uv run python experiments/phase4/analyse.py && uv run python experiments/phase4/report.py
-# opcional, con los campos SST descargados aparte (no se redistribuyen):
-uv run --with netCDF4 python experiments/phase5/real_index.py <dir> && uv run python experiments/phase5/report.py
+uv run python experiments/phase5/real_index.py && uv run python experiments/phase5/report.py    # datos reales, desde data/ (≈1.5 min)
+uv run python experiments/phase5/validate_estimator.py   # el estimador, con parámetros conocidos
 uv run python paper/make_macros.py && uv run python paper/make_figures.py
 (cd paper && latexmk -pdf main.tex) && uv run python paper/check_numbers.py
 uv run pytest -q
 (cd lean && lake exe cache get && lake build)            # 34 teoremas, sin sorry
 ```
 
+El PDF necesita LaTeX: `tools/setup_env.sh` instala los paquetes en Debian/Ubuntu (se ejecuta desde la carpeta que contiene el repositorio).
+Para rehacer la serie real desde los campos originales: `uv run --with netCDF4 python experiments/phase5/fetch.py <dir>` y después `real_index.py <dir>`, también con netCDF4.
+`paper/check_bib.py` contrasta los DOI con OpenAlex (necesita red).
+
 ## Estructura
 
-`src/tippingoed` biblioteca · `experiments/phase1–5` falsación, comprobaciones, certificados, campaña y datos reales · `results` salidas JSON · `lean` formalización · `paper` manuscrito · `docs` auditorías.
+`src/tippingoed` biblioteca · `experiments/phase1–5` falsación, comprobaciones, certificados, campaña y datos reales · `data` serie mensual real y su atribución · `results` salidas JSON · `lean` formalización · `paper` manuscrito · `docs` auditorías.
 
 Licencia: por elegir por el autor (ver `LICENSE`).

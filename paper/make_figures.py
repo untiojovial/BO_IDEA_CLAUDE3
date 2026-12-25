@@ -7,7 +7,7 @@ INK, SEC, GRID, BLUE, ORANGE, AQUA, YELL = "#191919", "#666666", "#e4e4e4", "#25
 plt.rcParams.update({"font.family": "serif", "font.serif": ["DejaVu Serif"], "mathtext.fontset": "cm", "font.size": 8, "axes.edgecolor": "#bdbdbd", "axes.linewidth": .7, "axes.labelcolor": INK, "text.color": INK, "xtick.color": SEC, "ytick.color": SEC,
     "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": .6, "axes.axisbelow": True, "lines.linewidth": 1.7, "lines.solid_capstyle": "round", "legend.frameon": False, "legend.fontsize": 7.2, "pdf.fonttype": 42, "axes.titlesize": 8.5, "axes.titlelocation": "left"})
 J = lambda p: json.load(open(R / "results" / f"{p}.json")); arb, cl, ma, ba = J("arb_certificates"), J("phase4/climate"), J("phase4/masks"), J("phase4/baseline")["rows"]
-def save(f, n): f.savefig(R / "paper/figures" / f"{n}.pdf", bbox_inches="tight", pad_inches=.03, metadata={"CreationDate": None}); f.savefig(f"/tmp/claude-0/s/700867358747/scratchpad/{n}.png", dpi=130, bbox_inches="tight") if "--png" in sys.argv else None; plt.close(f)
+def save(f, n): f.savefig(R / "paper/figures" / f"{n}.pdf", bbox_inches="tight", pad_inches=.03, metadata={"CreationDate": None}); f.savefig(pathlib.Path(sys.argv[sys.argv.index("--png") + 1]) / f"{n}.png", dpi=130, bbox_inches="tight") if "--png" in sys.argv else None; plt.close(f)
 
 # 1. ceiling
 V, JA = F.lna_profile(); z = np.concatenate([np.linspace(0, 1, 41), np.linspace(1, 5, 41)[1:]]); f, (a, b) = plt.subplots(1, 2, figsize=(6.7, 2.65)); c23 = 2 ** (-2 / 3)

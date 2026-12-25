@@ -6,7 +6,9 @@
       nombres de Lean existentes; resumen ≤ 250 palabras; 24–34 páginas; protocolo congelado intacto.
 - [x] 34 teoremas en Lean sin `sorry` ni axiomas propios. Constantes certificadas con Arb.
 - [x] Metadatos (título, autores, revista, volumen, páginas, DOI) de las referencias con DOI contrastados con OpenAlex.
-      Se corrigió así un DOI equivocado (Freestone et al. 2011).
+      Se corrigió así un DOI equivocado (Freestone et al. 2011). Repetible con `paper/check_bib.py` (título, año y primer autor); Kutoyants 2004 sale como
+      «CHECK» porque el registro no trae autores.
+- [x] Condiciones de uso de HadISST1 leídas (Open Government Licence): la atribución exigida está en el manuscrito y en `data/README.md`.
 
 ## Solo puede hacerlo el autor
 
@@ -17,7 +19,6 @@
 - [ ] **Autosolapamiento**: comprobar que el Teorema 4 no duplica el resultado de imposibilidad de BO_Big (no se ha leído ese repositorio).
 - [ ] Decidir revista y adaptar formato.
 - [ ] Opcional: repetir la sección 8.3 con el polígono del giro subpolar de la literatura en vez de la caja 46–61° N, 20–55° O.
-- [ ] Comprobar las condiciones de uso de HadISST1 para la publicación (no se redistribuyen los campos).
 
 ## Referencias pendientes de cotejo en original
 

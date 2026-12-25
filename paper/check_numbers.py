@@ -9,7 +9,7 @@ defs = set(re.findall(r"\\newcommand\{\\(\w+)\}", new["macros.tex"])); body = te
 used = {m for m in re.findall(r"\\([A-Za-z]+)", tex) if m in defs}; print("     macros:", len(defs), "defined,", len(used), "used in the text")
 clean = re.sub(r"%.*|\\(cite\w*|ref|eqref|label|includegraphics|tabinput|bibliography\w*)(\[[^]]*\])*\{[^}]*\}", " ", body)
 dec = re.findall(r"(?<![\w.])\d+\.\d+", clean); need(not dec, f"no hand-typed decimal number in the text {dec}")   # 2.
-big = [x for x in re.findall(r"(?<![\w.\\{/^])\d{3,}(?!\w)", clean) if x not in ("256", "1870", "2020", "2026")]; need(not big, f"no hand-typed integer above 99 {big}")
+big = [x for x in re.findall(r"(?<![\w.\\{/^])\d{3,}(?!\w)", clean) if x not in ("256", "1870", "2003", "2020", "2026")]; need(not big, f"no hand-typed integer above 99 {big}")
 bib = set(re.findall(r"@\w+\{(\w+),", (P / "references.bib").read_text())); cites = {c.strip() for g in re.findall(r"\\cite\w*(?:\[[^]]*\])*\{([^}]*)\}", tex) for c in g.split(",")}
 need(cites == bib, f"citations = bibliography; missing {cites - bib}, unused {bib - cites}")                       # 3.
 lab, ref = set(re.findall(r"\\label\{([^}]*)\}", tex)), set(re.findall(r"\\(?:eq)?ref\{([^}]*)\}", tex)); need(ref <= lab, f"all references resolve {ref - lab}")

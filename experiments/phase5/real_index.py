@@ -1,19 +1,20 @@
 """Exploratory analysis of the SST-based AMOC index (docs/PROTOCOL_REAL_DATA.md, written before opening the data).  NOT a forecast.
-Raw data are not redistributed.  Usage: real_index.py <dir with had.nc and er/YYYYMM.nc>   (needs netCDF4 for the first pass only)"""
+Usage: real_index.py          uses the monthly means in data/sst_monthly_means.csv
+       real_index.py <dir>    recomputes them first from the raw fields downloaded by fetch.py (needs netCDF4)"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from scipy.interpolate import CubicSpline
 from scipy.optimize import minimize
-from common import save
+from common import save, ROOT
 DT, SEED, NB = 1 / 12, 2026122500, 200
+CSV = ROOT / "data/sst_monthly_means.csv"
 
 
 def indices(raw):
     """(year, {name: (subpolar box mean, global mean)}) with area weights; HadISST ice flag -1000 -> -1.8 C."""
     import netCDF4 as nc
-    raw = pathlib.Path(raw); cache = raw / "means.npz"
-    if cache.exists(): z = np.load(cache); return {k: z[k] for k in z}
+    raw = pathlib.Path(raw)
     d = nc.Dataset(raw / "had.nc"); s = d["sst"]; la, lo = d["latitude"][:].data, d["longitude"][:].data; out = {}
     def means(a, la, lo): w = np.cos(np.deg2rad(la))[:, None] * ~np.ma.getmaskarray(a); a = np.ma.filled(a, 0.); lo = (lo + 180) % 360 - 180; b = ((la >= 46) & (la <= 61))[:, None] & ((lo >= -55) & (lo <= -20)); return (a * w * b).sum() / (w * b).sum(), (a * w).sum() / w.sum()
     def had(i): a = s[i]; return np.ma.where(a < -100, -1.8, a)
@@ -21,7 +22,13 @@ def indices(raw):
     out["er"] = np.array([means(nc.Dataset(p)["sst"][0, 0], la, lo) for p in f]); 
     for k, v in out.items():                                # a truncated download once produced a global mean of 2.4 C
         assert np.abs(np.diff(v[:, 1])).max() < .6 and np.ptp(v[:, 1]) < 5, f"{k}: implausible global mean, check the files"
-    np.savez(cache, **out); return out
+    with open(CSV, "w") as f:
+        f.write("dataset,year,month,subpolar_box_degC,global_degC\n")
+        for k, v in out.items(): f.writelines(f"{k},{1870 + i // 12},{i % 12 + 1},{a:.10g},{b:.10g}\n" for i, (a, b) in enumerate(v))
+
+
+def load():
+    t = np.genfromtxt(CSV, delimiter=",", skip_header=1, dtype=None, encoding=None); return {k: np.array([[r[3], r[4]] for r in t if r[0] == k]) for k in ("had", "er")}
 
 
 def natural_basis(n, df):
@@ -59,7 +66,8 @@ def analyse(job):
 
 
 if __name__ == "__main__":
-    I = indices(sys.argv[1]); jobs = []
+    if len(sys.argv) > 1: indices(sys.argv[1])
+    I = load(); jobs = []
     def series(ds, gm, a, b): z = I[ds]; x = z[:, 0] - gm * z[:, 1]; x = x - np.array([x[m::12].mean() for m in range(12)])[np.arange(len(x)) % 12]; return x[(a - 1870) * 12: (b - 1870 + 1) * 12]
     for ds in ("had", "er"):
         for gm in (2, 1): jobs.append((f"{ds}, -{gm}xGM, 1924-2020, df 5", series(ds, gm, 1924, 2020), 5))

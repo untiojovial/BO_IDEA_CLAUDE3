@@ -35,3 +35,5 @@ Afirmaciones del prompt (o nuestras) que no sobrevivieron, con el motivo y lo qu
 - **Datos reales.** El primer pase con ERSSTv5 decía lo contrario que HadISST1 (κ creciente). Era un fallo mío: tres descargas mensuales (05, 10 y 11 de 1946) quedaron
   truncadas al vencer el tiempo y una daba una media global de 2.4 °C. Se contrastó el tamaño de los 1883 archivos con el servidor, se descartó ese pase y se
   repitió; ahora el código aborta si la media global da un salto imposible. En junio de 1871 el archivo original trae 21 celdas a más de 33 °C (hasta 42 °C) entre 12–30° N y 36–60° E, los mares que rodean Arabia: no se tocó.
+- **Precisión de la serie publicada.** El análisis lee `data/sst_monthly_means.csv` (10 cifras). Frente al cálculo con doble precisión solo cambian valores pegados a cero (κ_T ≈ 0 y los
+  límites inferiores de H), donde la verosimilitud es plana; ninguna cifra del manuscrito ni de `REAL_DATA_RESULTS.md` cambia.
